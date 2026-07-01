@@ -4,6 +4,9 @@ import net.fabricmc.mappingio.tree.MappingTreeView;
 import net.fabricmc.mappingio.tree.MemoryMappingTree;
 import org.objectweb.asm.commons.Remapper;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class TreeBackedRemapper extends Remapper {
 
     private final MemoryMappingTree tree;
@@ -12,239 +15,165 @@ public class TreeBackedRemapper extends Remapper {
 
     public TreeBackedRemapper(MemoryMappingTree tree, String srcNamespace, String dstNamespace) {
         this.tree = tree;
-
-        // 1. ソース名前空間のインデックス解決
         int srcIdx = tree.getNamespaceId(srcNamespace);
-        if (srcIdx == MappingTreeView.NULL_NAMESPACE_ID) {
-            // 見つからない場合は、デフォルトのソース名前空間ID (通常0) を使用
-            srcIdx = MappingTreeView.SRC_NAMESPACE_ID;
-        }
-        this.srcNamespaceIndex = srcIdx; // final変数への代入は一度だけ
-
-        // 2. ターゲット名前空間のインデックス解決
+        this.srcNamespaceIndex = (srcIdx == MappingTreeView.NULL_NAMESPACE_ID) ? MappingTreeView.SRC_NAMESPACE_ID : srcIdx;
         int dstIdx = tree.getNamespaceId(dstNamespace);
         if (dstIdx == MappingTreeView.NULL_NAMESPACE_ID) {
-            // 見つからない場合は、dstNamespacesリストから検索し、インデックスを計算
-            // (mapping-ioでは 0がsrc, 1以降がdstになるため、リストの0番目は全体で1になる)
             int listIdx = tree.getDstNamespaces().indexOf(dstNamespace);
             dstIdx = listIdx >= 0 ? listIdx + 1 : 1;
         }
-        this.dstNamespaceIndex = dstIdx; // final変数への代入は一度だけ
+        this.dstNamespaceIndex = dstIdx;
+    }
+
+    // ⭕【フェーズ2】大量のクラス変換を一括管理する静的辞書
+    private static final Map<String, String> CLASS_MAPPINGS = new HashMap<>();
+
+    static {
+        // ==========================================
+        // ユーティリティ・基盤系
+        // ==========================================
+        CLASS_MAPPINGS.put("net/minecraft/util/EnumHand", "net/minecraft/world/InteractionHand");
+        CLASS_MAPPINGS.put("net/minecraft/util/EnumActionResult", "net/minecraft/world/InteractionResult");
+        CLASS_MAPPINGS.put("net/minecraft/util/EnumFacing", "net/minecraft/core/Direction");
+        CLASS_MAPPINGS.put("net/minecraft/util/ResourceLocation", "net/minecraft/resources/ResourceLocation");
+        CLASS_MAPPINGS.put("net/minecraft/util/math/BlockPos", "net/minecraft/core/BlockPos");
+        CLASS_MAPPINGS.put("net/minecraft/util/math/Vec3d", "net/minecraft/world/phys/Vec3");
+        CLASS_MAPPINGS.put("net/minecraft/util/math/AxisAlignedBB", "net/minecraft/world/phys/AABB");
+        CLASS_MAPPINGS.put("net/minecraft/util/math/MathHelper", "net/minecraft/util/Mth");
+
+        // ==========================================
+        // Forgeイベント・レジストリ系
+        // ==========================================
+        CLASS_MAPPINGS.put("net/minecraftforge/common/MinecraftForge", "com/crossversionenabler/compat/common/LegacyMinecraftForge");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/eventhandler/EventBus", "com/crossversionenabler/compat/common/LegacyEventBus");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/eventhandler/Event", "net/minecraftforge/eventbus/api/Event");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/eventhandler/SubscribeEvent", "net/minecraftforge/eventbus/api/SubscribeEvent");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/eventhandler/Cancelable", "net/minecraftforge/eventbus/api/Cancelable");
+        CLASS_MAPPINGS.put("net/minecraftforge/client/event/GuiScreenEvent$ActionPerformedEvent$Pre", "com/crossversionenabler/compat/event/LegacyActionPerformedEvent$Pre");
+        CLASS_MAPPINGS.put("net/minecraftforge/client/event/GuiScreenEvent$ActionPerformedEvent$Post", "com/crossversionenabler/compat/event/LegacyActionPerformedEvent$Post");
+        CLASS_MAPPINGS.put("net/minecraftforge/registries/IForgeRegistryEntry", "com/crossversionenabler/compat/IForgeRegistryEntryWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/IWorldGenerator", "com/crossversionenabler/compat/IWorldGeneratorWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/registry/GameRegistry", "com/crossversionenabler/compat/registry/GameRegistry");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/network/NetworkRegistry", "com/crossversionenabler/compat/network/NetworkRegistryWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/network/simpleimpl/SimpleNetworkWrapper", "com/crossversionenabler/compat/network/LegacySimpleNetworkWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/network/simpleimpl/IMessageHandler", "com/crossversionenabler/compat/network/LegacyIMessageHandler");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/network/simpleimpl/IMessage", "com/crossversionenabler/compat/network/LegacyIMessage");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/relauncher/Side", "com/crossversionenabler/compat/util/LegacySide");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/registry/VillagerRegistry", "com/crossversionenabler/compat/registry/LegacyVillagerRegistry");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/network/IGuiHandler", "com/crossversionenabler/compat/network/IGuiHandler");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/event/FMLInterModComms", "com/crossversionenabler/compat/FMLInterModCommsWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/registries/IForgeRegistry", "com/crossversionenabler/compat/registry/IForgeRegistryWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/event/entity/player/PlayerEvent", "net/minecraftforge/event/entity/player/PlayerEvent");
+        CLASS_MAPPINGS.put("net/minecraftforge/event/entity/player/PlayerInteractEvent$RightClickBlock", "net/minecraftforge/event/entity/player/PlayerInteractEvent$RightClickBlock");
+        CLASS_MAPPINGS.put("net/minecraftforge/client/event/GuiScreenEvent$InitGuiEvent$Post", "com/crossversionenabler/compat/event/GuiScreenEvent$InitGuiEvent$Post");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/registry/VillagerRegistry$IVillageCreationHandler", "com/crossversionenabler/compat/IVillageCreationHandlerWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/event/FMLInitializationEvent", "com/crossversionenabler/compat/FMLInitializationEventWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/event/FMLPreInitializationEvent", "com/crossversionenabler/compat/FMLInitializationEventWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/common/event/FMLPostInitializationEvent", "com/crossversionenabler/compat/FMLInitializationEventWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/event/RegistryEvent$Register", "com/crossversionenabler/compat/RegistryEventWrapper$Register");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/client/event/ConfigChangedEvent$OnConfigChangedEvent", "com/crossversionenabler/compat/ConfigChangedEventWrapper$OnConfigChangedEvent");
+        CLASS_MAPPINGS.put("net/minecraftforge/fml/client/event/ConfigChangedEvent", "com/crossversionenabler/compat/ConfigChangedEventWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/client/event/ModelRegistryEvent", "com/crossversionenabler/compat/ModelRegistryEventWrapper");
+
+        // ==========================================
+        // GUI・レンダリング系
+        // ==========================================
+        CLASS_MAPPINGS.put("net/minecraft/client/gui/GuiScreen", "net/minecraft/client/gui/screens/Screen");
+        CLASS_MAPPINGS.put("net/minecraft/client/gui/GuiButton", "com/crossversionenabler/compat/gui/LegacyGuiButton");
+        CLASS_MAPPINGS.put("net/minecraft/client/gui/FontRenderer", "com/crossversionenabler/compat/gui/LegacyFontRenderer");
+        // 前回作成した LegacyTessellator / LegacyBufferBuilder に統一しました
+        CLASS_MAPPINGS.put("net/minecraft/client/renderer/Tessellator", "com/crossversionenabler/compat/render/LegacyTessellator");
+        CLASS_MAPPINGS.put("net/minecraft/client/renderer/BufferBuilder", "com/crossversionenabler/compat/render/LegacyBufferBuilder");
+        CLASS_MAPPINGS.put("net/minecraft/client/gui/GuiTextField", "net/minecraft/client/gui/components/EditBox");
+        CLASS_MAPPINGS.put("net/minecraft/client/gui/inventory/GuiContainer", "net/minecraft/client/gui/screens/inventory/AbstractContainerScreen");
+        CLASS_MAPPINGS.put("net/minecraft/client/gui/GuiYesNoCallback", "com/crossversionenabler/compat/gui/LegacyGuiYesNoCallback");
+        CLASS_MAPPINGS.put("net/minecraft/client/gui/GuiYesNo", "net/minecraft/client/gui/screens/ConfirmScreen");
+        CLASS_MAPPINGS.put("net/minecraft/client/gui/GuiErrorScreen", "net/minecraft/client/gui/screens/ErrorScreen");
+        CLASS_MAPPINGS.put("net/minecraft/client/gui/GuiProgress", "net/minecraft/client/gui/screens/ProgressScreen");
+        CLASS_MAPPINGS.put("net/minecraft/client/gui/GuiSlot", "net/minecraft/client/gui/components/ObjectSelectionList");
+        CLASS_MAPPINGS.put("net/minecraft/client/renderer/tileentity/TileEntitySpecialRenderer", "net/minecraft/client/renderer/blockentity/BlockEntityRenderer");
+        CLASS_MAPPINGS.put("net/minecraft/client/renderer/vertex/DefaultVertexFormats", "com/mojang/blaze3d/vertex/DefaultVertexFormat");
+        CLASS_MAPPINGS.put("net/minecraft/client/renderer/GlStateManager", "com/mojang/blaze3d/systems/RenderSystem");
+
+        // ==========================================
+        // ワールド・ブロック・エンティティ・アイテム系
+        // ==========================================
+        CLASS_MAPPINGS.put("net/minecraft/world/World", "net/minecraft/world/level/Level");
+        CLASS_MAPPINGS.put("net/minecraft/world/IBlockAccess", "net/minecraft/world/level/BlockGetter");
+        CLASS_MAPPINGS.put("net/minecraft/entity/Entity", "net/minecraft/world/entity/Entity");
+        CLASS_MAPPINGS.put("net/minecraft/entity/EntityLivingBase", "net/minecraft/world/entity/LivingEntity");
+        CLASS_MAPPINGS.put("net/minecraft/entity/player/EntityPlayer", "net/minecraft/world/entity/player/Player");
+        CLASS_MAPPINGS.put("net/minecraft/world/entity/player/EntityPlayer", "net/minecraft/world/entity/player/Player"); // || で結ばれていた分を展開
+        CLASS_MAPPINGS.put("net/minecraft/item/ItemStack", "net/minecraft/world/item/ItemStack");
+        CLASS_MAPPINGS.put("net/minecraft/creativetab/CreativeTabs", "com/crossversionenabler/compat/CreativeTabsWrapper");
+        CLASS_MAPPINGS.put("net/minecraft/init/Blocks", "com/crossversionenabler/compat/BlocksWrapper");
+        CLASS_MAPPINGS.put("net/minecraft/init/Items", "com/crossversionenabler/compat/ItemsWrapper");
+        CLASS_MAPPINGS.put("net/minecraft/tileentity/TileEntity", "net/minecraft/world/level/block/entity/BlockEntity");
+        CLASS_MAPPINGS.put("net/minecraft/util/IThreadListener", "com/crossversionenabler/compat/util/IThreadListenerWrapper");
+        CLASS_MAPPINGS.put("net/minecraft/world/gen/structure/StructureVillagePieces$Village", "com/crossversionenabler/compat/world/LegacyVillagePiece");
+        CLASS_MAPPINGS.put("net/minecraft/world/gen/structure/MapGenStructureIO", "com/crossversionenabler/compat/world/LegacyMapGenStructureIO");
+
+        // BlockProperties系 (|| で結ばれていた分をすべて展開)
+        CLASS_MAPPINGS.put("net/minecraft/block/properties/IProperty", "net/minecraft/world/level/block/state/properties/Property");
+        CLASS_MAPPINGS.put("net/minecraft/world/level/block/properties/IProperty", "net/minecraft/world/level/block/state/properties/Property");
+        CLASS_MAPPINGS.put("net/minecraft/block/properties/PropertyBool", "net/minecraft/world/level/block/state/properties/BooleanProperty");
+        CLASS_MAPPINGS.put("net/minecraft/world/level/block/properties/PropertyBool", "net/minecraft/world/level/block/state/properties/BooleanProperty");
+        CLASS_MAPPINGS.put("net/minecraft/block/properties/PropertyInteger", "net/minecraft/world/level/block/state/properties/IntegerProperty");
+        CLASS_MAPPINGS.put("net/minecraft/world/level/block/properties/PropertyInteger", "net/minecraft/world/level/block/state/properties/IntegerProperty");
+        CLASS_MAPPINGS.put("net/minecraft/block/properties/PropertyDirection", "net/minecraft/world/level/block/state/properties/DirectionProperty");
+        CLASS_MAPPINGS.put("net/minecraft/world/level/block/properties/PropertyDirection", "net/minecraft/world/level/block/state/properties/DirectionProperty");
+        CLASS_MAPPINGS.put("net/minecraft/block/properties/PropertyEnum", "net/minecraft/world/level/block/state/properties/EnumProperty");
+        CLASS_MAPPINGS.put("net/minecraft/world/level/block/properties/PropertyEnum", "net/minecraft/world/level/block/state/properties/EnumProperty");
+
+        CLASS_MAPPINGS.put("net/minecraft/entity/player/EntityPlayerMP", "net/minecraft/server/level/ServerPlayer");
+        CLASS_MAPPINGS.put("net/minecraft/world/entity/player/EntityPlayerMP", "net/minecraft/server/level/ServerPlayer");
+        CLASS_MAPPINGS.put("net/minecraft/entity/player/InventoryPlayer", "net/minecraft/world/entity/player/Inventory");
+        CLASS_MAPPINGS.put("net/minecraft/network/PacketBuffer", "net/minecraft/network/FriendlyByteBuf");
+        CLASS_MAPPINGS.put("net/minecraft/util/text/ITextComponent", "net/minecraft/network/chat/Component");
+        CLASS_MAPPINGS.put("net/minecraft/client/entity/EntityPlayerSP", "net/minecraft/client/player/LocalPlayer");
+        CLASS_MAPPINGS.put("net/minecraft/client/entity/EntityOtherPlayerMP", "net/minecraft/client/player/RemotePlayer");
+        CLASS_MAPPINGS.put("net/minecraft/client/multiplayer/WorldClient", "net/minecraft/client/multiplayer/ClientLevel");
+        CLASS_MAPPINGS.put("net/minecraft/client/network/NetHandlerPlayClient", "net/minecraft/client/multiplayer/ClientPacketListener");
+        CLASS_MAPPINGS.put("net/minecraft/network/NetHandlerPlayServer", "net/minecraft/server/network/ServerGamePacketListenerImpl");
+        CLASS_MAPPINGS.put("net/minecraft/inventory/Container", "net/minecraft/world/inventory/AbstractContainerMenu");
+        CLASS_MAPPINGS.put("net/minecraft/inventory/Slot", "net/minecraft/world/inventory/Slot");
+        CLASS_MAPPINGS.put("net/minecraft/inventory/IInventory", "net/minecraft/world/Container");
+        CLASS_MAPPINGS.put("net/minecraft/world/IInteractionObject", "net/minecraft/world/MenuProvider");
+
+        // ==========================================
+        // オーディオ・サウンド系
+        // ==========================================
+        CLASS_MAPPINGS.put("net/minecraft/client/audio/ISound", "net/minecraft/client/resources/sounds/SoundInstance");
+        CLASS_MAPPINGS.put("net/minecraft/util/SoundEvent", "net/minecraft/sounds/SoundEvent");
+        CLASS_MAPPINGS.put("net/minecraft/client/audio/PositionedSoundRecord", "net/minecraft/client/resources/sounds/SimpleSoundInstance");
+        CLASS_MAPPINGS.put("net/minecraft/client/audio/SoundHandler", "net/minecraft/client/sounds/SoundManager");
+        CLASS_MAPPINGS.put("net/minecraft/util/SoundCategory", "net/minecraft/sounds/SoundCategory");
+        CLASS_MAPPINGS.put("net/minecraftforge/client/event/FOVUpdateEvent", "com/crossversionenabler/compat/event/LegacyFOVUpdateEvent");
+        CLASS_MAPPINGS.put("net/minecraft/item/Item", "com/crossversionenabler/compat/item/LegacyItem");
+        CLASS_MAPPINGS.put("net/minecraft/block/Block", "com/crossversionenabler/compat/block/LegacyBlock");
+        CLASS_MAPPINGS.put("net/minecraftforge/event/entity/player/PlayerInteractEvent", "com/crossversionenabler/compat/event/PlayerInteractEventWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/event/entity/player/PlayerInteractEvent$RightClickBlock", "com/crossversionenabler/compat/event/PlayerInteractEventWrapper$RightClickBlock");
+        CLASS_MAPPINGS.put("net/minecraftforge/event/entity/living/LivingDeathEvent", "com/crossversionenabler/compat/event/LivingDeathEventWrapper");
     }
 
     @Override
     public String map(String internalName) {
-        if ("net/minecraftforge/common/MinecraftForge".equals(internalName)) {
-            return "com/crossversionenabler/compat/common/LegacyMinecraftForge";
+        if (CLASS_MAPPINGS.containsKey(internalName)) {
+            return CLASS_MAPPINGS.get(internalName);
         }
+
+        int dollarIndex = internalName.indexOf('$');
+        if (dollarIndex >= 0) {
+            String outerClass = internalName.substring(0, dollarIndex);
+            if (CLASS_MAPPINGS.containsKey(outerClass)) {
+                String innerSuffix = internalName.substring(dollarIndex);
+                return CLASS_MAPPINGS.get(outerClass) + innerSuffix;
+            }
+        }
+
         if (internalName.startsWith("cpw/mods/fml/")) {
             return internalName.replace("cpw/mods/fml/", "net/minecraftforge/fml/");
         }
-        if ("net/minecraft/creativetab/CreativeTabs".equals(internalName)) {
-            return "com/crossversionenabler/compat/CreativeTabsWrapper";
-        }
-        if ("net/minecraftforge/registries/IForgeRegistryEntry".equals(internalName)) {
-            return "com/crossversionenabler/compat/IForgeRegistryEntryWrapper";
-        }
-        if ("net/minecraftforge/fml/common/IWorldGenerator".equals(internalName)) {
-            return "com/crossversionenabler/compat/IWorldGeneratorWrapper";
-        }
-        if ("net/minecraft/init/Blocks".equals(internalName)) {
-            return "com/crossversionenabler/compat/BlocksWrapper";
-        }
-        if ("net/minecraft/init/Items".equals(internalName)) {
-            return "com/crossversionenabler/compat/ItemsWrapper";
-        }
-        if ("net/minecraftforge/fml/common/event/FMLInterModComms".equals(internalName)) {
-            return "com/crossversionenabler/compat/FMLInterModCommsWrapper";
-        }
-        if ("net/minecraft/tileentity/TileEntity".equals(internalName)) {
-            return "net/minecraft/world/level/block/entity/BlockEntity";
-        }
-        if ("net/minecraft/util/ResourceLocation".equals(internalName)) {
-            return "net/minecraft/resources/ResourceLocation";
-        }
-        if ("net/minecraftforge/fml/common/registry/GameRegistry".equals(internalName)) {
-            return "com/crossversionenabler/compat/registry/GameRegistry";
-        }
-        if ("net/minecraft/util/IThreadListener".equals(internalName)) {
-            return "com/crossversionenabler/compat/util/IThreadListenerWrapper";
-        }
-        if ("net/minecraftforge/fml/common/network/NetworkRegistry".equals(internalName)) {
-            return "com/crossversionenabler/compat/network/NetworkRegistryWrapper";
-        }
-        if ("net/minecraftforge/fml/common/network/simpleimpl/SimpleNetworkWrapper".equals(internalName)) {
-            return "com/crossversionenabler/compat/network/LegacySimpleNetworkWrapper";
-        }
-        if ("net/minecraftforge/fml/common/network/simpleimpl/IMessageHandler".equals(internalName)) {
-            return "com/crossversionenabler/compat/network/LegacyIMessageHandler";
-        }
-        if ("net/minecraftforge/fml/common/network/simpleimpl/IMessage".equals(internalName)) {
-            return "com/crossversionenabler/compat/network/LegacyIMessage";
-        }
-        if ("net/minecraftforge/fml/relauncher/Side".equals(internalName)) {
-            return "com/crossversionenabler/compat/util/LegacySide";
-        }
-        if ("net/minecraftforge/fml/common/registry/VillagerRegistry".equals(internalName)) {
-            return "com/crossversionenabler/compat/registry/LegacyVillagerRegistry";
-        }
-        if ("net/minecraft/world/gen/structure/StructureVillagePieces$Village".equals(internalName)) {
-            return "com/crossversionenabler/compat/world/LegacyVillagePiece";
-        }
-        if ("net/minecraft/world/gen/structure/MapGenStructureIO".equals(internalName)) {
-            return "com/crossversionenabler/compat/world/LegacyMapGenStructureIO";
-        }
-        if ("net/minecraft/world/IBlockAccess".equals(internalName)) {
-            return "net/minecraft/world/level/BlockGetter";
-        }
-        if ("net/minecraft/block/properties/IProperty".equals(internalName) ||
-                "net/minecraft/world/level/block/properties/IProperty".equals(internalName)) {
-            return "net/minecraft/world/level/block/state/properties/Property";
-        }
-        if ("net/minecraft/block/properties/PropertyBool".equals(internalName) ||
-                "net/minecraft/world/level/block/properties/PropertyBool".equals(internalName)) {
-            return "net/minecraft/world/level/block/state/properties/BooleanProperty";
-        }
-        if ("net/minecraft/block/properties/PropertyInteger".equals(internalName) ||
-                "net/minecraft/world/level/block/properties/PropertyInteger".equals(internalName)) {
-            return "net/minecraft/world/level/block/state/properties/IntegerProperty";
-        }
-        if ("net/minecraft/block/properties/PropertyDirection".equals(internalName) ||
-                "net/minecraft/world/level/block/properties/PropertyDirection".equals(internalName)) {
-            return "net/minecraft/world/level/block/state/properties/DirectionProperty";
-        }
-        if ("net/minecraft/block/properties/PropertyEnum".equals(internalName) ||
-                "net/minecraft/world/level/block/properties/PropertyEnum".equals(internalName)) {
-            return "net/minecraft/world/level/block/state/properties/EnumProperty";
-        }
-        if ("net/minecraft/entity/player/EntityPlayer".equals(internalName) ||
-                "net/minecraft/world/entity/player/EntityPlayer".equals(internalName)) {
-            return "net/minecraft/world/entity/player/Player";
-        }
-        if ("net/minecraft/entity/player/EntityPlayerMP".equals(internalName) ||
-                "net/minecraft/world/entity/player/EntityPlayerMP".equals(internalName)) {
-            return "net/minecraft/server/level/ServerPlayer";
-        }
-        if ("net/minecraft/entity/player/InventoryPlayer".equals(internalName)) {
-            return "net/minecraft/world/entity/player/Inventory";
-        }
-        if ("net/minecraft/network/PacketBuffer".equals(internalName)) {
-            return "net/minecraft/network/FriendlyByteBuf";
-        }
-        if ("net/minecraft/util/text/ITextComponent".equals(internalName)) {
-            return "net/minecraft/network/chat/Component";
-        }
-        if ("net/minecraft/util/math/BlockPos".equals(internalName)) {
-            return "net/minecraft/core/BlockPos";
-        }
-        if ("net/minecraft/client/renderer/tileentity/TileEntitySpecialRenderer".equals(internalName)) {
-            return "net/minecraft/client/renderer/blockentity/BlockEntityRenderer";
-        }
-        if ("net/minecraft/client/renderer/BufferBuilder".equals(internalName)) {
-            return "com/mojang/blaze3d/vertex/BufferBuilder";
-        }
-        if ("net/minecraft/client/renderer/Tessellator".equals(internalName)) {
-            return "com/mojang/blaze3d/vertex/Tessellator";
-        }
-        if ("net/minecraft/client/renderer/vertex/DefaultVertexFormats".equals(internalName)) {
-            return "com/mojang/blaze3d/vertex/DefaultVertexFormat";
-        }
-        if ("net/minecraft/client/renderer/GlStateManager".equals(internalName)) {
-            return "com/mojang/blaze3d/systems/RenderSystem";
-        }
-        if ("net/minecraft/client/entity/EntityPlayerSP".equals(internalName)) {
-            return "net/minecraft/client/player/LocalPlayer";
-        }
-        if ("net/minecraft/client/entity/EntityOtherPlayerMP".equals(internalName)) {
-            return "net/minecraft/client/player/RemotePlayer";
-        }
-        if ("net/minecraft/client/multiplayer/WorldClient".equals(internalName)) {
-            return "net/minecraft/client/multiplayer/ClientLevel";
-        }
-        if ("net/minecraft/client/network/NetHandlerPlayClient".equals(internalName)) {
-            return "net/minecraft/client/multiplayer/ClientPacketListener";
-        }
-        if ("net/minecraft/network/NetHandlerPlayServer".equals(internalName)) {
-            return "net/minecraft/server/network/ServerGamePacketListenerImpl";
-        }
-        if ("net/minecraft/client/audio/ISound".equals(internalName)) {
-            return "net/minecraft/client/resources/sounds/SoundInstance";
-        }
-        if ("net/minecraft/util/SoundEvent".equals(internalName)) {
-            return "net/minecraft/sounds/SoundEvent";
-        }
-        if ("net/minecraft/client/audio/PositionedSoundRecord".equals(internalName)) {
-            return "net/minecraft/client/resources/sounds/SimpleSoundInstance";
-        }
-        if ("net/minecraft/client/audio/SoundHandler".equals(internalName)) {
-            return "net/minecraft/client/sounds/SoundManager";
-        }
-        if ("net/minecraft/util/SoundCategory".equals(internalName)) {
-            return "net/minecraft/sounds/SoundCategory";
-        }
-        if ("net/minecraft/client/gui/GuiScreen".equals(internalName)) {
-            return "net/minecraft/client/gui/screens/Screen";
-        }
-        if ("net/minecraft/client/gui/GuiButton".equals(internalName)) {
-            return "net/minecraft/client/gui/components/Button";
-        }
-        if ("net/minecraft/client/gui/GuiTextField".equals(internalName)) {
-            return "net/minecraft/client/gui/components/EditBox";
-        }
-        if ("net/minecraft/client/gui/inventory/GuiContainer".equals(internalName)) {
-            return "net/minecraft/client/gui/screens/inventory/AbstractContainerScreen";
-        }
-        if ("net/minecraft/inventory/Container".equals(internalName)) {
-            return "net/minecraft/world/inventory/AbstractContainerMenu";
-        }
-        if ("net/minecraft/client/gui/FontRenderer".equals(internalName)) {
-            return "net/minecraft/client/gui/Font";
-        }
-        if ("net/minecraft/client/gui/GuiYesNoCallback".equals(internalName)) {
-            return "com/crossversionenabler/compat/gui/LegacyGuiYesNoCallback";
-        }
-        if ("net/minecraft/inventory/Slot".equals(internalName)) {
-            return "net/minecraft/world/inventory/Slot";
-        }
-        if ("net/minecraft/inventory/IInventory".equals(internalName)) {
-            return "net/minecraft/world/Container";
-        }
-        if ("net/minecraft/world/IInteractionObject".equals(internalName)) {
-            return "net/minecraft/world/MenuProvider";
-        }
-        if ("net/minecraft/client/gui/GuiYesNo".equals(internalName)) {
-            return "net/minecraft/client/gui/screens/ConfirmScreen";
-        }
-        if ("net/minecraft/client/gui/GuiErrorScreen".equals(internalName)) {
-            return "net/minecraft/client/gui/screens/ErrorScreen";
-        }
-        if ("net/minecraft/client/gui/GuiProgress".equals(internalName)) {
-            return "net/minecraft/client/gui/screens/ProgressScreen";
-        }
-        if ("net/minecraft/client/gui/GuiSlot".equals(internalName)) {
-            return "net/minecraft/client/gui/components/ObjectSelectionList";
-        }
-        if ("net/minecraftforge/fml/common/eventhandler/Event".equals(internalName)) {
-            return "net/minecraftforge/eventbus/api/Event";
-        }
-        if ("net/minecraftforge/event/entity/player/PlayerEvent".equals(internalName)) {
-            return "net/minecraftforge/event/entity/player/PlayerEvent";
-        }
-        if ("net/minecraftforge/event/entity/player/PlayerInteractEvent$RightClickBlock".equals(internalName)) {
-            return "net/minecraftforge/event/entity/player/PlayerInteractEvent$RightClickBlock";
-        }
-        if ("net/minecraftforge/fml/common/eventhandler/Cancelable".equals(internalName)) {
-            return "net/minecraftforge/eventbus/api/Cancelable";
-        }
-        if ("net/minecraftforge/fml/common/eventhandler/EventBus".equals(internalName)) {
-            return "com/crossversionenabler/compat/common/LegacyEventBus";
-        }
-        if ("net/minecraftforge/client/event/GuiScreenEvent$InitGuiEvent$Post".equals(internalName)) {
-            return "com/crossversionenabler/compat/event/GuiScreenEvent$InitGuiEvent$Post";
-        }
-
-
-
         if (internalName.startsWith("net/minecraft/block/")) {
             return internalName.replace("net/minecraft/block/", "net/minecraft/world/level/block/");
         }
@@ -263,32 +192,8 @@ public class TreeBackedRemapper extends Remapper {
         if (internalName.startsWith("net/minecraft/tileentity/")) {
             return internalName.replace("net/minecraft/tileentity/", "net/minecraft/world/level/block/entity/");
         }
-        if (internalName.equals("net/minecraftforge/fml/common/registry/VillagerRegistry$IVillageCreationHandler")) {
-            return "com/crossversionenabler/compat/IVillageCreationHandlerWrapper";
-        }
-        if (internalName.equals("net/minecraftforge/fml/common/event/FMLInitializationEvent") ||
-                internalName.equals("net/minecraftforge/fml/common/event/FMLPreInitializationEvent") ||
-                internalName.equals("net/minecraftforge/fml/common/event/FMLPostInitializationEvent")) {
-            return "com/crossversionenabler/compat/FMLInitializationEventWrapper";
-        }
-        if (internalName.equals("net/minecraftforge/event/RegistryEvent$Register")) {
-            return "com/crossversionenabler/compat/RegistryEventWrapper$Register";
-        }
-        if (internalName.equals("net/minecraftforge/registries/IForgeRegistry")) {
-            return "com/crossversionenabler/compat/IForgeRegistryWrapper";
-        }
-        if (internalName.equals("net/minecraftforge/fml/client/event/ConfigChangedEvent$OnConfigChangedEvent")) {
-            return "com/crossversionenabler/compat/ConfigChangedEventWrapper$OnConfigChangedEvent";
-        }
-        if (internalName.equals("net/minecraftforge/fml/client/event/ConfigChangedEvent")) {
-            return "com/crossversionenabler/compat/ConfigChangedEventWrapper";
-        }
-        if (internalName.equals("net/minecraftforge/client/event/ModelRegistryEvent")) {
-            return "com/crossversionenabler/compat/ModelRegistryEventWrapper";
-        }
 
-
-        // 既存の client.txt に基づく変換ロジック
+        // 4. 既存の client.txt に基づく変換ロジック
         MappingTreeView.ClassMappingView classView = tree.getClass(internalName);
         if (classView != null) {
             String dstName = classView.getDstName(dstNamespaceIndex);
@@ -303,10 +208,10 @@ public class TreeBackedRemapper extends Remapper {
     public String mapDesc(String descriptor) {
         // 1.12.2の主要なクラスを1.20.1のクラスに強制的に変換
         if (descriptor.equals("Lnet/minecraft/block/Block;")) {
-            return "Lnet/minecraft/world/level/block/Block;";
+            return "Lcom/crossversionenabler/compat/block/LegacyBlock;";
         }
         if (descriptor.equals("Lnet/minecraft/item/Item;")) {
-            return "Lnet/minecraft/world/item/Item;";
+            return "Lcom/crossversionenabler/compat/item/LegacyItem;";
         }
         if (descriptor.equals("Lnet/minecraft/world/World;")) {
             return "Lnet/minecraft/world/level/Level;";
