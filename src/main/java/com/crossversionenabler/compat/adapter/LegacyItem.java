@@ -1,11 +1,17 @@
-package com.crossversionenabler.compat.item;
+package com.crossversionenabler.compat.adapter;
 
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 public class LegacyItem extends Item {
     // 1.12.2の引数なしコンストラクタを吸収し、1.20.1のPropertiesをでっち上げる
     public LegacyItem() {
         super(new Item.Properties());
+    }
+
+    @Override
+    public ItemStack getDefaultInstance() {
+        return new ItemStack(this);
     }
 
     // 古いModがチェーンメソッドで呼ぶ設定系をすべて吸収
