@@ -33,31 +33,51 @@ public class CrossVersionEnabler {
     }
 
     private void onRegister(RegisterEvent event) {
+        // アイテムの登録
         if (event.getRegistryKey().equals(ForgeRegistries.Keys.ITEMS)) {
             LOGGER.info("[Bridge] 1.20.1のアイテム登録イベントを受信。キューから流し込みます... (個数: {})", VirtualRegistryQueue.QUEUED_ITEMS.size());
-            for (Item item : VirtualRegistryQueue.QUEUED_ITEMS) {
-                ResourceLocation name = getRegistryNameReflection(item);
-                if (name != null) {
-                    event.register(ForgeRegistries.Keys.ITEMS, name, () -> item);
-                    LOGGER.info("[Bridge] 古いアイテムを1.20.1に正式登録しました: {}", name);
+
+            // ⭐ Object として受け取り、instanceof で Item にキャスト
+            for (Object obj : VirtualRegistryQueue.QUEUED_ITEMS) {
+                if (obj instanceof Item item) {
+                    ResourceLocation name = getRegistryNameReflection(item);
+                    if (name != null) {
+                        event.register(ForgeRegistries.Keys.ITEMS, name, () -> item);
+                        LOGGER.info("[Bridge] 古いアイテムを1.20.1に正式登録しました: {}", name);
+                    }
+                } else {
+                    LOGGER.warn("[Bridge] キューにItem以外のオブジェクトが含まれていました: {}", obj.getClass().getName());
                 }
             }
         }
 
+        // ブロックの登録
         if (event.getRegistryKey().equals(ForgeRegistries.Keys.BLOCKS)) {
             LOGGER.info("[Bridge] 1.20.1のブロック登録イベントを受信。キューから流し込みます... (個数: {})", VirtualRegistryQueue.QUEUED_BLOCKS.size());
-            for (Block block : VirtualRegistryQueue.QUEUED_BLOCKS) {
-                ResourceLocation name = getRegistryNameReflection(block);
-                if (name != null) {
-                    event.register(ForgeRegistries.Keys.BLOCKS, name, () -> block);
-                    LOGGER.info("[Bridge] 古いブロックを1.20.1に正式登録しました: {}", name);
+
+            // ⭐ Object として受け取り、instanceof で Block にキャスト
+            for (Object obj : VirtualRegistryQueue.QUEUED_BLOCKS) {
+                if (obj instanceof Block block) {
+                    ResourceLocation name = getRegistryNameReflection(block);
+                    if (name != null) {
+                        event.register(ForgeRegistries.Keys.BLOCKS, name, () -> block);
+                        LOGGER.info("[Bridge] 古いブロックを1.20.1に正式登録しました: {}", name);
+                    }
+                } else {
+                    LOGGER.warn("[Bridge] キューにBlock以外のオブジェクトが含まれていました: {}", obj.getClass().getName());
                 }
             }
         }
 
+        // BlockEntity の登録
         if (event.getRegistryKey().equals(ForgeRegistries.Keys.BLOCK_ENTITY_TYPES)) {
             LOGGER.info("[Bridge] 1.20.1のBlockEntity登録イベントを受信。個数: {}", VirtualRegistryQueue.QUEUED_TILE_ENTITIES.size());
-            net.minecraft.world.level.block.Block[] validBlocks = VirtualRegistryQueue.QUEUED_BLOCKS.toArray(new net.minecraft.world.level.block.Block[0]);
+
+            // ⭐ こちらも同様に Object から Block にキャストして配列化
+            net.minecraft.world.level.block.Block[] validBlocks = VirtualRegistryQueue.QUEUED_BLOCKS.stream()
+                    .filter(obj -> obj instanceof Block)
+                    .map(obj -> (Block) obj)
+                    .toArray(net.minecraft.world.level.block.Block[]::new);
 
             for (VirtualRegistryQueue.TileEntityEntry entry : VirtualRegistryQueue.QUEUED_TILE_ENTITIES) {
                 try {

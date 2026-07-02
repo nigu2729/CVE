@@ -1,10 +1,10 @@
 package com.crossversionenabler.compat;
 
+import com.crossversionenabler.compat.wrapper.IForgeRegistryWrapper;
 import net.minecraftforge.eventbus.api.Event;
 
 /**
  * 1.12.2の RegistryEvent のダミー。
- * 内部クラス Register を持ち、getRegistry() でダミーのレジストリを返す。
  */
 public class RegistryEventWrapper extends Event {
 
@@ -20,9 +20,9 @@ public class RegistryEventWrapper extends Event {
 
         /**
          * 1.12.2の getRegistry() を模倣。
-         * ダミーの IForgeRegistryWrapper を返す。
          */
         public IForgeRegistryWrapper<T> getRegistry() {
+            // ⭐ Class<T> を取るコンストラクタを呼び出す
             return new IForgeRegistryWrapper<>(type);
         }
     }

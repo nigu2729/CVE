@@ -12,6 +12,7 @@ import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -20,16 +21,19 @@ public class GameRegistry {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static Object register(Object entry) {
-        if (entry instanceof Block) {
-            Block block = (Block) entry;
-            VirtualRegistryQueue.QUEUED_BLOCKS.add(block);
-            LOGGER.info("[Bridge] GameRegistry経由でブロックをキューに登録しました: {}", entry.getClass().getName());
-        } else if (entry instanceof Item) {
-            Item item = (Item) entry;
-            VirtualRegistryQueue.QUEUED_ITEMS.add(item);
-            LOGGER.info("[Bridge] GameRegistry経由でアイテムをキューに登録しました: {}", entry.getClass().getName());
-        } else {
-            LOGGER.warn("[Bridge] 未対応のオブジェクトがGameRegistryに渡されました: {}", entry.getClass().getName());
+        try {
+            // 1.12.2の IForgeRegistryEntry#getRegistryName() をリフレクションで呼び出し
+            Method getRegistryName = entry.getClass().getMethod("getRegistryName");
+            ResourceLocation registryName = (ResourceLocation) getRegistryName.invoke(entry);
+
+            if (registryName != null) {
+                VirtualRegistryQueue.QUEUED_ENTRIES.add(
+                        new VirtualRegistryQueue.RegistryEntry<>(registryName, entry)
+                );
+                LOGGER.info("[Bridge] GameRegistry経由でキューに登録: {} -> {}", registryName, entry.getClass().getSimpleName());
+            }
+        } catch (Exception e) {
+            LOGGER.warn("[Bridge] GameRegistry.register でエラー: {}", entry.getClass().getName(), e);
         }
         return entry;
     }

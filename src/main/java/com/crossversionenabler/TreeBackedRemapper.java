@@ -51,7 +51,7 @@ public class TreeBackedRemapper extends Remapper {
         CLASS_MAPPINGS.put("net/minecraftforge/fml/common/eventhandler/Cancelable", "net/minecraftforge/eventbus/api/Cancelable");
         CLASS_MAPPINGS.put("net/minecraftforge/client/event/GuiScreenEvent$ActionPerformedEvent$Pre", "com/crossversionenabler/compat/event/LegacyActionPerformedEvent$Pre");
         CLASS_MAPPINGS.put("net/minecraftforge/client/event/GuiScreenEvent$ActionPerformedEvent$Post", "com/crossversionenabler/compat/event/LegacyActionPerformedEvent$Post");
-        CLASS_MAPPINGS.put("net/minecraftforge/registries/IForgeRegistryEntry", "com/crossversionenabler/compat/IForgeRegistryEntryWrapper");
+        CLASS_MAPPINGS.put("net/minecraftforge/registries/IForgeRegistryEntry", "com/crossversionenabler/compat/wrapper/IForgeRegistryEntryWrapper");
         CLASS_MAPPINGS.put("net/minecraftforge/fml/common/IWorldGenerator", "com/crossversionenabler/compat/IWorldGeneratorWrapper");
         CLASS_MAPPINGS.put("net/minecraftforge/fml/common/registry/GameRegistry", "com/crossversionenabler/compat/registry/GameRegistry");
         CLASS_MAPPINGS.put("net/minecraftforge/fml/common/network/NetworkRegistry", "com/crossversionenabler/compat/network/NetworkRegistryWrapper");
@@ -105,9 +105,9 @@ public class TreeBackedRemapper extends Remapper {
         CLASS_MAPPINGS.put("net/minecraft/entity/player/EntityPlayer", "net/minecraft/world/entity/player/Player");
         CLASS_MAPPINGS.put("net/minecraft/world/entity/player/EntityPlayer", "net/minecraft/world/entity/player/Player"); // || で結ばれていた分を展開
         CLASS_MAPPINGS.put("net/minecraft/item/ItemStack", "net/minecraft/world/item/ItemStack");
-        CLASS_MAPPINGS.put("net/minecraft/creativetab/CreativeTabs", "com/crossversionenabler/compat/CreativeTabsWrapper");
-        CLASS_MAPPINGS.put("net/minecraft/init/Blocks", "com/crossversionenabler/compat/BlocksWrapper");
-        CLASS_MAPPINGS.put("net/minecraft/init/Items", "com/crossversionenabler/compat/ItemsWrapper");
+        CLASS_MAPPINGS.put("net/minecraft/creativetab/CreativeTabs", "com/crossversionenabler/compat/wrapper/CreativeTabsWrapper");
+        CLASS_MAPPINGS.put("net/minecraft/init/Blocks", "com/crossversionenabler/compat/wrapper/BlocksWrapper");
+        CLASS_MAPPINGS.put("net/minecraft/init/Items", "com/crossversionenabler/compat/wrapper/ItemsWrapper");
         CLASS_MAPPINGS.put("net/minecraft/tileentity/TileEntity", "net/minecraft/world/level/block/entity/BlockEntity");
         CLASS_MAPPINGS.put("net/minecraft/util/IThreadListener", "com/crossversionenabler/compat/util/IThreadListenerWrapper");
         CLASS_MAPPINGS.put("net/minecraft/world/gen/structure/StructureVillagePieces$Village", "com/crossversionenabler/compat/world/LegacyVillagePiece");

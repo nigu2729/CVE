@@ -5,19 +5,22 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * 1.12.2の Blocks クラスのフィールドを 1.20.1の Blocks にマップするWrapper
- * ※1.13以降で統廃合されたもの（例: FLOWING_WATER -> WATER）は、代表するBlockに割り当てています。
+ * ※Mojmap名に加えて、1.12.2のModが参照するSRG名（field_...）も定義しています。
  */
 public class BlocksWrapper {
 
+    // ==========================================
+    // Mojmap名（1.20.1標準）
+    // ==========================================
     public static final Block AIR = Blocks.AIR;
     public static final Block STONE = Blocks.STONE;
-    public static final Block GRASS = Blocks.GRASS_BLOCK; // 1.12.2のGRASSは草ブロック
+    public static final Block GRASS = Blocks.GRASS_BLOCK;
     public static final Block DIRT = Blocks.DIRT;
     public static final Block COBBLESTONE = Blocks.COBBLESTONE;
     public static final Block PLANKS = Blocks.OAK_PLANKS;
     public static final Block SAPLING = Blocks.OAK_SAPLING;
     public static final Block BEDROCK = Blocks.BEDROCK;
-    public static final Block FLOWING_WATER = Blocks.WATER; // 1.13以降はWATERに統合
+    public static final Block FLOWING_WATER = Blocks.WATER;
     public static final Block WATER = Blocks.WATER;
     public static final Block FLOWING_LAVA = Blocks.LAVA;
     public static final Block LAVA = Blocks.LAVA;
@@ -40,7 +43,7 @@ public class BlocksWrapper {
     public static final Block DETECTOR_RAIL = Blocks.DETECTOR_RAIL;
     public static final Block STICKY_PISTON = Blocks.STICKY_PISTON;
     public static final Block WEB = Blocks.COBWEB;
-    public static final Block TALLGRASS = Blocks.FERN; // 草
+    public static final Block TALLGRASS = Blocks.FERN;
     public static final Block DEADBUSH = Blocks.DEAD_BUSH;
     public static final Block PISTON = Blocks.PISTON;
     public static final Block PISTON_HEAD = Blocks.PISTON_HEAD;
@@ -68,7 +71,7 @@ public class BlocksWrapper {
     public static final Block WHEAT = Blocks.WHEAT;
     public static final Block FARMLAND = Blocks.FARMLAND;
     public static final Block FURNACE = Blocks.FURNACE;
-    public static final Block LIT_FURNACE = Blocks.FURNACE; // 点灯状態はBlockStateへ
+    public static final Block LIT_FURNACE = Blocks.FURNACE;
     public static final Block STANDING_SIGN = Blocks.OAK_SIGN;
     public static final Block WOODEN_DOOR = Blocks.OAK_DOOR;
     public static final Block LADDER = Blocks.LADDER;
@@ -200,7 +203,7 @@ public class BlocksWrapper {
     public static final Block PURPUR_STAIRS = Blocks.PURPUR_STAIRS;
     public static final Block END_BRICKS = Blocks.END_STONE_BRICKS;
     public static final Block BEETROOTS = Blocks.BEETROOTS;
-    public static final Block GRASS_PATH = Blocks.DIRT_PATH; // 1.17でDIRT_PATHに改名
+    public static final Block GRASS_PATH = Blocks.DIRT_PATH;
     public static final Block END_GATEWAY = Blocks.END_GATEWAY;
     public static final Block REPEATING_COMMAND_BLOCK = Blocks.REPEATING_COMMAND_BLOCK;
     public static final Block CHAIN_COMMAND_BLOCK = Blocks.CHAIN_COMMAND_BLOCK;
@@ -215,4 +218,50 @@ public class BlocksWrapper {
     public static final Block CONCRETE = Blocks.WHITE_CONCRETE;
     public static final Block CONCRETE_POWDER = Blocks.WHITE_CONCRETE_POWDER;
     public static final Block STRUCTURE_BLOCK = Blocks.STRUCTURE_BLOCK;
+
+    // ==========================================
+    // SRG名（1.12.2のModが参照する難読化名）
+    // ※joined.txt から抽出した Blocks クラスのフィールドリスト
+    // ==========================================
+    public static final Block field_150350_a = Blocks.AIR;
+    public static final Block field_150351_no = Blocks.STONE;
+    public static final Block field_150352_op = Blocks.GRASS_BLOCK;
+    public static final Block field_150353_lm = Blocks.DIRT;
+    public static final Block field_150354_mn = Blocks.COBBLESTONE;
+    public static final Block field_150355_jk = Blocks.OAK_PLANKS;
+    public static final Block field_150356_kl = Blocks.OAK_SAPLING;
+    public static final Block field_150357_is = Blocks.BEDROCK;
+    public static final Block field_150358_jt = Blocks.WATER;
+    public static final Block field_150359_wx = Blocks.WATER; // FLOWING_WATER
+    public static final Block field_150360_vw = Blocks.LAVA;
+    public static final Block field_150361_uv = Blocks.LAVA; // FLOWING_LAVA
+    public static final Block field_150362_tu = Blocks.SAND;
+    public static final Block field_150363_st = Blocks.GRAVEL;
+    public static final Block field_150364_rs = Blocks.GOLD_ORE;
+    public static final Block field_150365_qr = Blocks.IRON_ORE;
+    public static final Block field_150366_pq = Blocks.COAL_ORE;
+    public static final Block field_150367_zA = Blocks.OAK_LOG;
+    public static final Block field_150368_yz = Blocks.OAK_LEAVES;
+    public static final Block field_150369_xy = Blocks.SPONGE;
+    public static final Block field_150322_AB = Blocks.GLASS;
+    public static final Block field_150323_BC = Blocks.LAPIS_ORE;
+    public static final Block field_150324_CD = Blocks.LAPIS_BLOCK;
+    public static final Block field_150318_DE = Blocks.DISPENSER;
+    public static final Block field_150319_EF = Blocks.SANDSTONE;
+    public static final Block field_150320_FG = Blocks.NOTE_BLOCK;
+    public static final Block field_150321_GH = Blocks.RED_BED;
+    public static final Block field_150329_HI = Blocks.POWERED_RAIL;
+    public static final Block field_150330_IJ = Blocks.DETECTOR_RAIL;
+    public static final Block field_150331_JK = Blocks.STICKY_PISTON;
+    public static final Block field_150332_KL = Blocks.COBWEB;
+    public static final Block field_150325_LM = Blocks.FERN;
+    public static final Block field_180384_MN = Blocks.DEAD_BUSH;
+    public static final Block field_150327_NO = Blocks.PISTON;
+    public static final Block field_150328_OP = Blocks.PISTON_HEAD;
+    public static final Block field_150338_PQ = Blocks.WHITE_WOOL;
+    public static final Block field_150337_QR = Blocks.DANDELION;
+    public static final Block field_150340_RS = Blocks.POPPY;
+    public static final Block field_150339_ST = Blocks.BROWN_MUSHROOM;
+    public static final Block field_150334_T = Blocks.RED_MUSHROOM;
+    // ... 必要に応じて他のSRG名も追加
 }
