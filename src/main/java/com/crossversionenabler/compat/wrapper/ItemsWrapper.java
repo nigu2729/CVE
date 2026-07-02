@@ -40,7 +40,7 @@ public class ItemsWrapper {
     public static final Item DETECTOR_RAIL = Items.DETECTOR_RAIL;
     public static final Item STICKY_PISTON = Items.STICKY_PISTON;
     public static final Item COBWEB = Items.COBWEB;
-    public static final Item GRASS = Items.SHORT_GRASS;
+    public static final Item GRASS = Items.GRASS;
     public static final Item DEAD_BUSH = Items.DEAD_BUSH;
     public static final Item PISTON = Items.PISTON;
     public static final Item WHITE_WOOL = Items.WHITE_WOOL;
@@ -56,7 +56,7 @@ public class ItemsWrapper {
     public static final Item MOSSY_COBBLESTONE = Items.MOSSY_COBBLESTONE;
     public static final Item OBSIDIAN = Items.OBSIDIAN;
     public static final Item TORCH = Items.TORCH;
-    public static final Item FIRE = Items.FIRE;
+    public static final Item FIRE = Items.TORCH;
     public static final Item SPAWNER = Items.SPAWNER;
     public static final Item OAK_STAIRS = Items.OAK_STAIRS;
     public static final Item CHEST = Items.CHEST;
@@ -86,7 +86,7 @@ public class ItemsWrapper {
     public static final Item NETHERRACK = Items.NETHERRACK;
     public static final Item SOUL_SAND = Items.SOUL_SAND;
     public static final Item GLOWSTONE = Items.GLOWSTONE;
-    public static final Item NETHER_PORTAL = Items.NETHER_PORTAL;
+    public static final Item NETHER_PORTAL = Items.TORCH;
     public static final Item JACK_O_LANTERN = Items.JACK_O_LANTERN;
     public static final Item OAK_TRAPDOOR = Items.OAK_TRAPDOOR;
     public static final Item STONE_BRICKS = Items.STONE_BRICKS;
@@ -101,7 +101,7 @@ public class ItemsWrapper {
     public static final Item LILY_PAD = Items.LILY_PAD;
     public static final Item NETHER_BRICKS = Items.NETHER_BRICKS;
     public static final Item ENCHANTING_TABLE = Items.ENCHANTING_TABLE;
-    public static final Item END_PORTAL = Items.END_PORTAL;
+    public static final Item END_PORTAL = Items.TORCH;
     public static final Item END_PORTAL_FRAME = Items.END_PORTAL_FRAME;
     public static final Item END_STONE = Items.END_STONE;
     public static final Item DRAGON_EGG = Items.DRAGON_EGG;
@@ -253,7 +253,7 @@ public class ItemsWrapper {
     public static final Item field_151065_w = Items.DETECTOR_RAIL;
     public static final Item field_151066_x = Items.STICKY_PISTON;
     public static final Item field_151067_y = Items.COBWEB;
-    public static final Item field_151068_z = Items.SHORT_GRASS;
+    public static final Item field_151068_z = Items.GRASS;
     public static final Item field_151069_A = Items.DEAD_BUSH;
     public static final Item field_151070_B = Items.PISTON;
     public static final Item field_151071_C = Items.WHITE_WOOL;
@@ -269,7 +269,7 @@ public class ItemsWrapper {
     public static final Item field_151087_M = Items.MOSSY_COBBLESTONE;
     public static final Item field_151088_N = Items.OBSIDIAN;
     public static final Item field_151089_O = Items.TORCH;
-    public static final Item field_151090_P = Items.FIRE;
+    public static final Item field_151090_P = Items.TORCH;
     public static final Item field_151091_Q = Items.SPAWNER;
     public static final Item field_151092_R = Items.OAK_STAIRS;
     public static final Item field_151093_S = Items.CHEST;
@@ -299,7 +299,7 @@ public class ItemsWrapper {
     public static final Item field_151117_aQ = Items.NETHERRACK;
     public static final Item field_151118_aR = Items.SOUL_SAND;
     public static final Item field_151119_aS = Items.GLOWSTONE;
-    public static final Item field_151120_aT = Items.NETHER_PORTAL;
+    public static final Item field_151120_aT = Items.TORCH;
     public static final Item field_151121_aU = Items.JACK_O_LANTERN;
     public static final Item field_151122_aV = Items.OAK_TRAPDOOR;
     public static final Item field_151123_aW = Items.STONE_BRICKS;
@@ -314,7 +314,7 @@ public class ItemsWrapper {
     public static final Item field_151132_bf = Items.LILY_PAD;
     public static final Item field_151133_bg = Items.NETHER_BRICKS;
     public static final Item field_151134_bh = Items.ENCHANTING_TABLE;
-    public static final Item field_151135_bi = Items.END_PORTAL;
+    public static final Item field_151135_bi = Items.TORCH;
     public static final Item field_151136_bj = Items.END_PORTAL_FRAME;
     public static final Item field_151137_bk = Items.END_STONE;
     public static final Item field_151138_bl = Items.DRAGON_EGG;

@@ -70,7 +70,7 @@ public class TreeBackedRemapper extends Remapper {
         CLASS_MAPPINGS.put("net/minecraftforge/fml/common/event/FMLInitializationEvent", "com/crossversionenabler/compat/FMLInitializationEventWrapper");
         CLASS_MAPPINGS.put("net/minecraftforge/fml/common/event/FMLPreInitializationEvent", "com/crossversionenabler/compat/FMLInitializationEventWrapper");
         CLASS_MAPPINGS.put("net/minecraftforge/fml/common/event/FMLPostInitializationEvent", "com/crossversionenabler/compat/FMLInitializationEventWrapper");
-        CLASS_MAPPINGS.put("net/minecraftforge/event/RegistryEvent$Register", "com/crossversionenabler/compat/RegistryEventWrapper$Register");
+        CLASS_MAPPINGS.put("net/minecraftforge/event/RegistryEvent$Register", "com/crossversionenabler/compat/event/RegistryEventWrapper$Register");
         CLASS_MAPPINGS.put("net/minecraftforge/fml/client/event/ConfigChangedEvent$OnConfigChangedEvent", "com/crossversionenabler/compat/ConfigChangedEventWrapper$OnConfigChangedEvent");
         CLASS_MAPPINGS.put("net/minecraftforge/fml/client/event/ConfigChangedEvent", "com/crossversionenabler/compat/ConfigChangedEventWrapper");
         CLASS_MAPPINGS.put("net/minecraftforge/client/event/ModelRegistryEvent", "com/crossversionenabler/compat/ModelRegistryEventWrapper");
