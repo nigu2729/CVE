@@ -25,7 +25,7 @@ public class TreeBackedRemapper extends Remapper {
         this.dstNamespaceIndex = dstIdx;
     }
 
-    // ⭕【フェーズ2】大量のクラス変換を一括管理する静的辞書
+    // 静的辞書マップ
     private static final Map<String, String> CLASS_MAPPINGS = new HashMap<>();
 
     static {
@@ -81,7 +81,6 @@ public class TreeBackedRemapper extends Remapper {
         CLASS_MAPPINGS.put("net/minecraft/client/gui/GuiScreen", "net/minecraft/client/gui/screens/Screen");
         CLASS_MAPPINGS.put("net/minecraft/client/gui/GuiButton", "com/crossversionenabler/compat/gui/LegacyGuiButton");
         CLASS_MAPPINGS.put("net/minecraft/client/gui/FontRenderer", "com/crossversionenabler/compat/gui/LegacyFontRenderer");
-        // 前回作成した LegacyTessellator / LegacyBufferBuilder に統一しました
         CLASS_MAPPINGS.put("net/minecraft/client/renderer/Tessellator", "com/crossversionenabler/compat/render/LegacyTessellator");
         CLASS_MAPPINGS.put("net/minecraft/client/renderer/BufferBuilder", "com/crossversionenabler/compat/render/LegacyBufferBuilder");
         CLASS_MAPPINGS.put("net/minecraft/client/gui/GuiTextField", "net/minecraft/client/gui/components/EditBox");
@@ -103,7 +102,7 @@ public class TreeBackedRemapper extends Remapper {
         CLASS_MAPPINGS.put("net/minecraft/entity/Entity", "net/minecraft/world/entity/Entity");
         CLASS_MAPPINGS.put("net/minecraft/entity/EntityLivingBase", "net/minecraft/world/entity/LivingEntity");
         CLASS_MAPPINGS.put("net/minecraft/entity/player/EntityPlayer", "net/minecraft/world/entity/player/Player");
-        CLASS_MAPPINGS.put("net/minecraft/world/entity/player/EntityPlayer", "net/minecraft/world/entity/player/Player"); // || で結ばれていた分を展開
+        CLASS_MAPPINGS.put("net/minecraft/world/entity/player/EntityPlayer", "net/minecraft/world/entity/player/Player");
         CLASS_MAPPINGS.put("net/minecraft/item/ItemStack", "net/minecraft/world/item/ItemStack");
         CLASS_MAPPINGS.put("net/minecraft/creativetab/CreativeTabs", "com/crossversionenabler/compat/wrapper/CreativeTabsWrapper");
         CLASS_MAPPINGS.put("net/minecraft/init/Blocks", "com/crossversionenabler/compat/wrapper/BlocksWrapper");
@@ -113,7 +112,7 @@ public class TreeBackedRemapper extends Remapper {
         CLASS_MAPPINGS.put("net/minecraft/world/gen/structure/StructureVillagePieces$Village", "com/crossversionenabler/compat/world/LegacyVillagePiece");
         CLASS_MAPPINGS.put("net/minecraft/world/gen/structure/MapGenStructureIO", "com/crossversionenabler/compat/world/LegacyMapGenStructureIO");
 
-        // BlockProperties系 (|| で結ばれていた分をすべて展開)
+        // BlockProperties系
         CLASS_MAPPINGS.put("net/minecraft/block/properties/IProperty", "net/minecraft/world/level/block/state/properties/Property");
         CLASS_MAPPINGS.put("net/minecraft/world/level/block/properties/IProperty", "net/minecraft/world/level/block/state/properties/Property");
         CLASS_MAPPINGS.put("net/minecraft/block/properties/PropertyBool", "net/minecraft/world/level/block/state/properties/BooleanProperty");
@@ -140,17 +139,15 @@ public class TreeBackedRemapper extends Remapper {
         CLASS_MAPPINGS.put("net/minecraft/inventory/IInventory", "net/minecraft/world/Container");
         CLASS_MAPPINGS.put("net/minecraft/world/IInteractionObject", "net/minecraft/world/MenuProvider");
 
-        // ==========================================
-        // オーディオ・サウンド系
-        // ==========================================
+        // Sound・Event・Adapter系
         CLASS_MAPPINGS.put("net/minecraft/client/audio/ISound", "net/minecraft/client/resources/sounds/SoundInstance");
         CLASS_MAPPINGS.put("net/minecraft/util/SoundEvent", "net/minecraft/sounds/SoundEvent");
         CLASS_MAPPINGS.put("net/minecraft/client/audio/PositionedSoundRecord", "net/minecraft/client/resources/sounds/SimpleSoundInstance");
         CLASS_MAPPINGS.put("net/minecraft/client/audio/SoundHandler", "net/minecraft/client/sounds/SoundManager");
         CLASS_MAPPINGS.put("net/minecraft/util/SoundCategory", "net/minecraft/sounds/SoundCategory");
         CLASS_MAPPINGS.put("net/minecraftforge/client/event/FOVUpdateEvent", "com/crossversionenabler/compat/event/LegacyFOVUpdateEvent");
-        CLASS_MAPPINGS.put("net/minecraft/item/Item", "com/crossversionenabler/compat/item/LegacyItem");
-        CLASS_MAPPINGS.put("net/minecraft/block/Block", "com/crossversionenabler/compat/block/LegacyBlock");
+        CLASS_MAPPINGS.put("net/minecraft/item/Item", "com/crossversionenabler/compat/adapter/LegacyItem");
+        CLASS_MAPPINGS.put("net/minecraft/block/Block", "com/crossversionenabler/compat/adapter/CompatBlock");
         CLASS_MAPPINGS.put("net/minecraftforge/event/entity/player/PlayerInteractEvent", "com/crossversionenabler/compat/event/PlayerInteractEventWrapper");
         CLASS_MAPPINGS.put("net/minecraftforge/event/entity/player/PlayerInteractEvent$RightClickBlock", "com/crossversionenabler/compat/event/PlayerInteractEventWrapper$RightClickBlock");
         CLASS_MAPPINGS.put("net/minecraftforge/event/entity/living/LivingDeathEvent", "com/crossversionenabler/compat/event/LivingDeathEventWrapper");
@@ -193,7 +190,6 @@ public class TreeBackedRemapper extends Remapper {
             return internalName.replace("net/minecraft/tileentity/", "net/minecraft/world/level/block/entity/");
         }
 
-        // 4. 既存の client.txt に基づく変換ロジック
         MappingTreeView.ClassMappingView classView = tree.getClass(internalName);
         if (classView != null) {
             String dstName = classView.getDstName(dstNamespaceIndex);
@@ -206,12 +202,12 @@ public class TreeBackedRemapper extends Remapper {
 
     @Override
     public String mapDesc(String descriptor) {
-        // 1.12.2の主要なクラスを1.20.1のクラスに強制的に変換
+        // ⭕【修正】LegacyBlockをCompatBlockに変更して整合性を保持
         if (descriptor.equals("Lnet/minecraft/block/Block;")) {
-            return "Lcom/crossversionenabler/compat/block/LegacyBlock;";
+            return "Lcom/crossversionenabler/compat/adapter/CompatBlock;";
         }
         if (descriptor.equals("Lnet/minecraft/item/Item;")) {
-            return "Lcom/crossversionenabler/compat/item/LegacyItem;";
+            return "Lcom/crossversionenabler/compat/adapter/LegacyItem;";
         }
         if (descriptor.equals("Lnet/minecraft/world/World;")) {
             return "Lnet/minecraft/world/level/Level;";
@@ -392,7 +388,6 @@ public class TreeBackedRemapper extends Remapper {
             return "Lnet/minecraftforge/eventbus/api/Cancelable;";
         }
 
-
         return super.mapDesc(descriptor);
     }
 
@@ -400,7 +395,6 @@ public class TreeBackedRemapper extends Remapper {
     public String mapMethodName(String owner, String name, String descriptor) {
         MappingTreeView.ClassMappingView classView = tree.getClass(owner);
         if (classView != null) {
-            // メソッドの検索
             MappingTreeView.MethodMappingView methodView = classView.getMethod(name, descriptor);
             if (methodView != null) {
                 String dstName = methodView.getDstName(dstNamespaceIndex);
@@ -417,12 +411,11 @@ public class TreeBackedRemapper extends Remapper {
         if (("net/minecraftforge/common/MinecraftForge".equals(owner) ||
                 "com/crossversionenabler/compat/common/LegacyMinecraftForge".equals(owner))
                 && "EVENT_BUS".equals(name)) {
-            return "EVENT_BUS"; // 名前はそのまま EVENT_BUS を維持
+            return "EVENT_BUS";
         }
 
         MappingTreeView.ClassMappingView classView = tree.getClass(owner);
         if (classView != null) {
-            // フィールドの検索
             MappingTreeView.FieldMappingView fieldView = classView.getField(name, descriptor);
             if (fieldView != null) {
                 String dstName = fieldView.getDstName(dstNamespaceIndex);

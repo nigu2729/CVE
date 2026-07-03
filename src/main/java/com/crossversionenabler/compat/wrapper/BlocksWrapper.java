@@ -1,267 +1,422 @@
 package com.crossversionenabler.compat.wrapper;
 
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
+import com.crossversionenabler.compat.adapter.CompatBlock;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * 1.12.2の Blocks クラスのフィールドを 1.20.1の Blocks にマップするWrapper
- * ※Mojmap名に加えて、1.12.2のModが参照するSRG名（field_...）も定義しています。
- */
 public class BlocksWrapper {
 
-    // ==========================================
-    // Mojmap名（1.20.1標準）
-    // ==========================================
-    public static final Block AIR = Blocks.AIR;
-    public static final Block STONE = Blocks.STONE;
-    public static final Block GRASS = Blocks.GRASS_BLOCK;
-    public static final Block DIRT = Blocks.DIRT;
-    public static final Block COBBLESTONE = Blocks.COBBLESTONE;
-    public static final Block PLANKS = Blocks.OAK_PLANKS;
-    public static final Block SAPLING = Blocks.OAK_SAPLING;
-    public static final Block BEDROCK = Blocks.BEDROCK;
-    public static final Block FLOWING_WATER = Blocks.WATER;
-    public static final Block WATER = Blocks.WATER;
-    public static final Block FLOWING_LAVA = Blocks.LAVA;
-    public static final Block LAVA = Blocks.LAVA;
-    public static final Block SAND = Blocks.SAND;
-    public static final Block GRAVEL = Blocks.GRAVEL;
-    public static final Block GOLD_ORE = Blocks.GOLD_ORE;
-    public static final Block IRON_ORE = Blocks.IRON_ORE;
-    public static final Block COAL_ORE = Blocks.COAL_ORE;
-    public static final Block LOG = Blocks.OAK_LOG;
-    public static final Block LEAVES = Blocks.OAK_LEAVES;
-    public static final Block SPONGE = Blocks.SPONGE;
-    public static final Block GLASS = Blocks.GLASS;
-    public static final Block LAPIS_ORE = Blocks.LAPIS_ORE;
-    public static final Block LAPIS_BLOCK = Blocks.LAPIS_BLOCK;
-    public static final Block DISPENSER = Blocks.DISPENSER;
-    public static final Block SANDSTONE = Blocks.SANDSTONE;
-    public static final Block NOTEBLOCK = Blocks.NOTE_BLOCK;
-    public static final Block BED = Blocks.RED_BED;
-    public static final Block GOLDEN_RAIL = Blocks.POWERED_RAIL;
-    public static final Block DETECTOR_RAIL = Blocks.DETECTOR_RAIL;
-    public static final Block STICKY_PISTON = Blocks.STICKY_PISTON;
-    public static final Block WEB = Blocks.COBWEB;
-    public static final Block TALLGRASS = Blocks.FERN;
-    public static final Block DEADBUSH = Blocks.DEAD_BUSH;
-    public static final Block PISTON = Blocks.PISTON;
-    public static final Block PISTON_HEAD = Blocks.PISTON_HEAD;
-    public static final Block WOOL = Blocks.WHITE_WOOL;
-    public static final Block YELLOW_FLOWER = Blocks.DANDELION;
-    public static final Block RED_FLOWER = Blocks.POPPY;
-    public static final Block BROWN_MUSHROOM = Blocks.BROWN_MUSHROOM;
-    public static final Block RED_MUSHROOM = Blocks.RED_MUSHROOM;
-    public static final Block GOLD_BLOCK = Blocks.GOLD_BLOCK;
-    public static final Block IRON_BLOCK = Blocks.IRON_BLOCK;
-    public static final Block BRICK_BLOCK = Blocks.BRICKS;
-    public static final Block TNT = Blocks.TNT;
-    public static final Block BOOKSHELF = Blocks.BOOKSHELF;
-    public static final Block MOSSY_COBBLESTONE = Blocks.MOSSY_COBBLESTONE;
-    public static final Block OBSIDIAN = Blocks.OBSIDIAN;
-    public static final Block TORCH = Blocks.TORCH;
-    public static final Block FIRE = Blocks.FIRE;
-    public static final Block MOB_SPAWNER = Blocks.SPAWNER;
-    public static final Block OAK_STAIRS = Blocks.OAK_STAIRS;
-    public static final Block CHEST = Blocks.CHEST;
-    public static final Block REDSTONE_WIRE = Blocks.REDSTONE_WIRE;
-    public static final Block DIAMOND_ORE = Blocks.DIAMOND_ORE;
-    public static final Block DIAMOND_BLOCK = Blocks.DIAMOND_BLOCK;
-    public static final Block CRAFTING_TABLE = Blocks.CRAFTING_TABLE;
-    public static final Block WHEAT = Blocks.WHEAT;
-    public static final Block FARMLAND = Blocks.FARMLAND;
-    public static final Block FURNACE = Blocks.FURNACE;
-    public static final Block LIT_FURNACE = Blocks.FURNACE;
-    public static final Block STANDING_SIGN = Blocks.OAK_SIGN;
-    public static final Block WOODEN_DOOR = Blocks.OAK_DOOR;
-    public static final Block LADDER = Blocks.LADDER;
-    public static final Block RAIL = Blocks.RAIL;
-    public static final Block STONE_STAIRS = Blocks.COBBLESTONE_STAIRS;
-    public static final Block WALL_SIGN = Blocks.OAK_WALL_SIGN;
-    public static final Block LEVER = Blocks.LEVER;
-    public static final Block STONE_PRESSURE_PLATE = Blocks.STONE_PRESSURE_PLATE;
-    public static final Block IRON_DOOR = Blocks.IRON_DOOR;
-    public static final Block WOODEN_PRESSURE_PLATE = Blocks.OAK_PRESSURE_PLATE;
-    public static final Block REDSTONE_ORE = Blocks.REDSTONE_ORE;
-    public static final Block LIT_REDSTONE_ORE = Blocks.REDSTONE_ORE;
-    public static final Block UNLIT_REDSTONE_TORCH = Blocks.REDSTONE_TORCH;
-    public static final Block REDSTONE_TORCH = Blocks.REDSTONE_TORCH;
-    public static final Block STONE_BUTTON = Blocks.STONE_BUTTON;
-    public static final Block SNOW_LAYER = Blocks.SNOW;
-    public static final Block ICE = Blocks.ICE;
-    public static final Block SNOW = Blocks.SNOW_BLOCK;
-    public static final Block CACTUS = Blocks.CACTUS;
-    public static final Block CLAY = Blocks.CLAY;
-    public static final Block REEDS = Blocks.SUGAR_CANE;
-    public static final Block JUKEBOX = Blocks.JUKEBOX;
-    public static final Block FENCE = Blocks.OAK_FENCE;
-    public static final Block PUMPKIN = Blocks.PUMPKIN;
-    public static final Block NETHERRACK = Blocks.NETHERRACK;
-    public static final Block SOUL_SAND = Blocks.SOUL_SAND;
-    public static final Block GLOWSTONE = Blocks.GLOWSTONE;
-    public static final Block PORTAL = Blocks.NETHER_PORTAL;
-    public static final Block LIT_PUMPKIN = Blocks.JACK_O_LANTERN;
-    public static final Block CAKE = Blocks.CAKE;
-    public static final Block UNPOWERED_REPEATER = Blocks.REPEATER;
-    public static final Block POWERED_REPEATER = Blocks.REPEATER;
-    public static final Block STAINED_GLASS = Blocks.WHITE_STAINED_GLASS;
-    public static final Block TRAPDOOR = Blocks.OAK_TRAPDOOR;
-    public static final Block MONSTER_EGG = Blocks.INFESTED_STONE;
-    public static final Block STONEBRICK = Blocks.STONE_BRICKS;
-    public static final Block BROWN_MUSHROOM_BLOCK = Blocks.BROWN_MUSHROOM_BLOCK;
-    public static final Block RED_MUSHROOM_BLOCK = Blocks.RED_MUSHROOM_BLOCK;
-    public static final Block IRON_BARS = Blocks.IRON_BARS;
-    public static final Block GLASS_PANE = Blocks.GLASS_PANE;
-    public static final Block MELON_BLOCK = Blocks.MELON;
-    public static final Block PUMPKIN_STEM = Blocks.PUMPKIN_STEM;
-    public static final Block MELON_STEM = Blocks.MELON_STEM;
-    public static final Block VINE = Blocks.VINE;
-    public static final Block FENCE_GATE = Blocks.OAK_FENCE_GATE;
-    public static final Block BRICK_STAIRS = Blocks.BRICK_STAIRS;
-    public static final Block STONE_BRICK_STAIRS = Blocks.STONE_BRICK_STAIRS;
-    public static final Block MYCELIUM = Blocks.MYCELIUM;
-    public static final Block WATERLILY = Blocks.LILY_PAD;
-    public static final Block NETHER_BRICK = Blocks.NETHER_BRICKS;
-    public static final Block NETHER_BRICK_FENCE = Blocks.NETHER_BRICK_FENCE;
-    public static final Block NETHER_BRICK_STAIRS = Blocks.NETHER_BRICK_STAIRS;
-    public static final Block NETHER_WART = Blocks.NETHER_WART;
-    public static final Block ENCHANTING_TABLE = Blocks.ENCHANTING_TABLE;
-    public static final Block BREWING_STAND = Blocks.BREWING_STAND;
-    public static final Block CAULDRON = Blocks.CAULDRON;
-    public static final Block END_PORTAL = Blocks.END_PORTAL;
-    public static final Block END_PORTAL_FRAME = Blocks.END_PORTAL_FRAME;
-    public static final Block END_STONE = Blocks.END_STONE;
-    public static final Block DRAGON_EGG = Blocks.DRAGON_EGG;
-    public static final Block REDSTONE_LAMP = Blocks.REDSTONE_LAMP;
-    public static final Block LIT_REDSTONE_LAMP = Blocks.REDSTONE_LAMP;
-    public static final Block COCOA = Blocks.COCOA;
-    public static final Block SANDSTONE_STAIRS = Blocks.SANDSTONE_STAIRS;
-    public static final Block EMERALD_ORE = Blocks.EMERALD_ORE;
-    public static final Block ENDER_CHEST = Blocks.ENDER_CHEST;
-    public static final Block TRIPWIRE_HOOK = Blocks.TRIPWIRE_HOOK;
-    public static final Block TRIPWIRE = Blocks.TRIPWIRE;
-    public static final Block EMERALD_BLOCK = Blocks.EMERALD_BLOCK;
-    public static final Block COMMAND_BLOCK = Blocks.COMMAND_BLOCK;
-    public static final Block BEACON = Blocks.BEACON;
-    public static final Block COBBLESTONE_WALL = Blocks.COBBLESTONE_WALL;
-    public static final Block FLOWER_POT = Blocks.FLOWER_POT;
-    public static final Block CARROTS = Blocks.CARROTS;
-    public static final Block POTATOES = Blocks.POTATOES;
-    public static final Block WOODEN_BUTTON = Blocks.OAK_BUTTON;
-    public static final Block SKULL = Blocks.SKELETON_SKULL;
-    public static final Block ANVIL = Blocks.ANVIL;
-    public static final Block TRAPPED_CHEST = Blocks.TRAPPED_CHEST;
-    public static final Block LIGHT_WEIGHTED_PRESSURE_PLATE = Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE;
-    public static final Block HEAVY_WEIGHTED_PRESSURE_PLATE = Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE;
-    public static final Block UNPOWERED_COMPARATOR = Blocks.COMPARATOR;
-    public static final Block POWERED_COMPARATOR = Blocks.COMPARATOR;
-    public static final Block DAYLIGHT_DETECTOR = Blocks.DAYLIGHT_DETECTOR;
-    public static final Block REDSTONE_BLOCK = Blocks.REDSTONE_BLOCK;
-    public static final Block QUARTZ_ORE = Blocks.NETHER_QUARTZ_ORE;
-    public static final Block HOPPER = Blocks.HOPPER;
-    public static final Block QUARTZ_BLOCK = Blocks.QUARTZ_BLOCK;
-    public static final Block QUARTZ_STAIRS = Blocks.QUARTZ_STAIRS;
-    public static final Block ACTIVATOR_RAIL = Blocks.ACTIVATOR_RAIL;
-    public static final Block DROPPER = Blocks.DROPPER;
-    public static final Block STAINED_HARDENED_CLAY = Blocks.WHITE_TERRACOTTA;
-    public static final Block STAINED_GLASS_PANE = Blocks.WHITE_STAINED_GLASS_PANE;
-    public static final Block LEAVES2 = Blocks.ACACIA_LEAVES;
-    public static final Block LOG2 = Blocks.ACACIA_LOG;
-    public static final Block SLIME = Blocks.SLIME_BLOCK;
-    public static final Block BARRIER = Blocks.BARRIER;
-    public static final Block IRON_TRAPDOOR = Blocks.IRON_TRAPDOOR;
-    public static final Block PRISMARINE = Blocks.PRISMARINE;
-    public static final Block SEA_LANTERN = Blocks.SEA_LANTERN;
-    public static final Block HAY_BLOCK = Blocks.HAY_BLOCK;
-    public static final Block CARPET = Blocks.WHITE_CARPET;
-    public static final Block HARDENED_CLAY = Blocks.TERRACOTTA;
-    public static final Block COAL_BLOCK = Blocks.COAL_BLOCK;
-    public static final Block PACKED_ICE = Blocks.PACKED_ICE;
-    public static final Block DOUBLE_PLANT = Blocks.SUNFLOWER;
-    public static final Block RED_SANDSTONE = Blocks.RED_SANDSTONE;
-    public static final Block RED_SANDSTONE_STAIRS = Blocks.RED_SANDSTONE_STAIRS;
-    public static final Block SPRUCE_FENCE_GATE = Blocks.SPRUCE_FENCE_GATE;
-    public static final Block BIRCH_FENCE_GATE = Blocks.BIRCH_FENCE_GATE;
-    public static final Block JUNGLE_FENCE_GATE = Blocks.JUNGLE_FENCE_GATE;
-    public static final Block DARK_OAK_FENCE_GATE = Blocks.DARK_OAK_FENCE_GATE;
-    public static final Block ACACIA_FENCE_GATE = Blocks.ACACIA_FENCE_GATE;
-    public static final Block SPRUCE_FENCE = Blocks.SPRUCE_FENCE;
-    public static final Block BIRCH_FENCE = Blocks.BIRCH_FENCE;
-    public static final Block JUNGLE_FENCE = Blocks.JUNGLE_FENCE;
-    public static final Block DARK_OAK_FENCE = Blocks.DARK_OAK_FENCE;
-    public static final Block ACACIA_FENCE = Blocks.ACACIA_FENCE;
-    public static final Block SPRUCE_DOOR = Blocks.SPRUCE_DOOR;
-    public static final Block BIRCH_DOOR = Blocks.BIRCH_DOOR;
-    public static final Block JUNGLE_DOOR = Blocks.JUNGLE_DOOR;
-    public static final Block ACACIA_DOOR = Blocks.ACACIA_DOOR;
-    public static final Block DARK_OAK_DOOR = Blocks.DARK_OAK_DOOR;
-    public static final Block END_ROD = Blocks.END_ROD;
-    public static final Block CHORUS_PLANT = Blocks.CHORUS_PLANT;
-    public static final Block CHORUS_FLOWER = Blocks.CHORUS_FLOWER;
-    public static final Block PURPUR_BLOCK = Blocks.PURPUR_BLOCK;
-    public static final Block PURPUR_PILLAR = Blocks.PURPUR_PILLAR;
-    public static final Block PURPUR_STAIRS = Blocks.PURPUR_STAIRS;
-    public static final Block END_BRICKS = Blocks.END_STONE_BRICKS;
-    public static final Block BEETROOTS = Blocks.BEETROOTS;
-    public static final Block GRASS_PATH = Blocks.DIRT_PATH;
-    public static final Block END_GATEWAY = Blocks.END_GATEWAY;
-    public static final Block REPEATING_COMMAND_BLOCK = Blocks.REPEATING_COMMAND_BLOCK;
-    public static final Block CHAIN_COMMAND_BLOCK = Blocks.CHAIN_COMMAND_BLOCK;
-    public static final Block FROSTED_ICE = Blocks.FROSTED_ICE;
-    public static final Block MAGMA = Blocks.MAGMA_BLOCK;
-    public static final Block NETHER_WART_BLOCK = Blocks.NETHER_WART_BLOCK;
-    public static final Block RED_NETHER_BRICK = Blocks.RED_NETHER_BRICKS;
-    public static final Block BONE_BLOCK = Blocks.BONE_BLOCK;
-    public static final Block STRUCTURE_VOID = Blocks.STRUCTURE_VOID;
-    public static final Block OBSERVER = Blocks.OBSERVER;
-    public static final Block WHITE_SHULKER_BOX = Blocks.WHITE_SHULKER_BOX;
-    public static final Block CONCRETE = Blocks.WHITE_CONCRETE;
-    public static final Block CONCRETE_POWDER = Blocks.WHITE_CONCRETE_POWDER;
-    public static final Block STRUCTURE_BLOCK = Blocks.STRUCTURE_BLOCK;
+    private static final Map<net.minecraft.world.level.block.Block, CompatBlock> CACHE = new ConcurrentHashMap<>();
 
-    // ==========================================
-    // SRG名（1.12.2のModが参照する難読化名）
-    // ※joined.txt から抽出した Blocks クラスのフィールドリスト
-    // ==========================================
-    public static final Block field_150350_a = Blocks.AIR;
-    public static final Block field_150351_no = Blocks.STONE;
-    public static final Block field_150352_op = Blocks.GRASS_BLOCK;
-    public static final Block field_150353_lm = Blocks.DIRT;
-    public static final Block field_150354_mn = Blocks.COBBLESTONE;
-    public static final Block field_150355_jk = Blocks.OAK_PLANKS;
-    public static final Block field_150356_kl = Blocks.OAK_SAPLING;
-    public static final Block field_150357_is = Blocks.BEDROCK;
-    public static final Block field_150358_jt = Blocks.WATER;
-    public static final Block field_150359_wx = Blocks.WATER; // FLOWING_WATER
-    public static final Block field_150360_vw = Blocks.LAVA;
-    public static final Block field_150361_uv = Blocks.LAVA; // FLOWING_LAVA
-    public static final Block field_150362_tu = Blocks.SAND;
-    public static final Block field_150363_st = Blocks.GRAVEL;
-    public static final Block field_150364_rs = Blocks.GOLD_ORE;
-    public static final Block field_150365_qr = Blocks.IRON_ORE;
-    public static final Block field_150366_pq = Blocks.COAL_ORE;
-    public static final Block field_150367_zA = Blocks.OAK_LOG;
-    public static final Block field_150368_yz = Blocks.OAK_LEAVES;
-    public static final Block field_150369_xy = Blocks.SPONGE;
-    public static final Block field_150322_AB = Blocks.GLASS;
-    public static final Block field_150323_BC = Blocks.LAPIS_ORE;
-    public static final Block field_150324_CD = Blocks.LAPIS_BLOCK;
-    public static final Block field_150318_DE = Blocks.DISPENSER;
-    public static final Block field_150319_EF = Blocks.SANDSTONE;
-    public static final Block field_150320_FG = Blocks.NOTE_BLOCK;
-    public static final Block field_150321_GH = Blocks.RED_BED;
-    public static final Block field_150329_HI = Blocks.POWERED_RAIL;
-    public static final Block field_150330_IJ = Blocks.DETECTOR_RAIL;
-    public static final Block field_150331_JK = Blocks.STICKY_PISTON;
-    public static final Block field_150332_KL = Blocks.COBWEB;
-    public static final Block field_150325_LM = Blocks.FERN;
-    public static final Block field_180384_MN = Blocks.DEAD_BUSH;
-    public static final Block field_150327_NO = Blocks.PISTON;
-    public static final Block field_150328_OP = Blocks.PISTON_HEAD;
-    public static final Block field_150338_PQ = Blocks.WHITE_WOOL;
-    public static final Block field_150337_QR = Blocks.DANDELION;
-    public static final Block field_150340_RS = Blocks.POPPY;
-    public static final Block field_150339_ST = Blocks.BROWN_MUSHROOM;
-    public static final Block field_150334_T = Blocks.RED_MUSHROOM;
-    // ... 必要に応じて他のSRG名も追加
+    private static CompatBlock getOrCreate(net.minecraft.world.level.block.Block vanillaBlock) {
+        return CACHE.computeIfAbsent(vanillaBlock, b -> new CompatBlock());
+    }
+
+    public static Object AIR() { return getOrCreate(net.minecraft.world.level.block.Blocks.AIR); }
+    public static Object field_150350_a() { return getOrCreate(net.minecraft.world.level.block.Blocks.AIR); }
+
+    public static Object STONE() { return getOrCreate(net.minecraft.world.level.block.Blocks.STONE); }
+    public static Object field_150348_b() { return getOrCreate(net.minecraft.world.level.block.Blocks.STONE); }
+
+    public static Object GRASS() { return getOrCreate(net.minecraft.world.level.block.Blocks.GRASS_BLOCK); }
+    public static Object field_150349_c() { return getOrCreate(net.minecraft.world.level.block.Blocks.GRASS_BLOCK); }
+
+    public static Object DIRT() { return getOrCreate(net.minecraft.world.level.block.Blocks.DIRT); }
+    public static Object field_150346_d() { return getOrCreate(net.minecraft.world.level.block.Blocks.DIRT); }
+
+    public static Object COBBLESTONE() { return getOrCreate(net.minecraft.world.level.block.Blocks.COBBLESTONE); }
+    public static Object field_150347_e() { return getOrCreate(net.minecraft.world.level.block.Blocks.COBBLESTONE); }
+
+    public static Object PLANKS() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_PLANKS); }
+    public static Object field_150344_f() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_PLANKS); }
+
+    public static Object SAPLING() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_SAPLING); }
+    public static Object field_150345_g() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_SAPLING); }
+
+    public static Object BEDROCK() { return getOrCreate(net.minecraft.world.level.block.Blocks.BEDROCK); }
+    public static Object field_150357_h() { return getOrCreate(net.minecraft.world.level.block.Blocks.BEDROCK); }
+
+    public static Object FLOWING_WATER() { return getOrCreate(net.minecraft.world.level.block.Blocks.WATER); }
+    public static Object field_150358_i() { return getOrCreate(net.minecraft.world.level.block.Blocks.WATER); }
+
+    public static Object WATER() { return getOrCreate(net.minecraft.world.level.block.Blocks.WATER); }
+    public static Object field_150355_j() { return getOrCreate(net.minecraft.world.level.block.Blocks.WATER); }
+
+    public static Object FLOWING_LAVA() { return getOrCreate(net.minecraft.world.level.block.Blocks.LAVA); }
+    public static Object field_150356_k() { return getOrCreate(net.minecraft.world.level.block.Blocks.LAVA); }
+
+    public static Object LAVA() { return getOrCreate(net.minecraft.world.level.block.Blocks.LAVA); }
+    public static Object field_150353_l() { return getOrCreate(net.minecraft.world.level.block.Blocks.LAVA); }
+
+    public static Object SAND() { return getOrCreate(net.minecraft.world.level.block.Blocks.SAND); }
+    public static Object field_150354_m() { return getOrCreate(net.minecraft.world.level.block.Blocks.SAND); }
+
+    public static Object GRAVEL() { return getOrCreate(net.minecraft.world.level.block.Blocks.GRAVEL); }
+    public static Object field_150351_n() { return getOrCreate(net.minecraft.world.level.block.Blocks.GRAVEL); }
+
+    public static Object GOLD_ORE() { return getOrCreate(net.minecraft.world.level.block.Blocks.GOLD_ORE); }
+    public static Object field_150352_o() { return getOrCreate(net.minecraft.world.level.block.Blocks.GOLD_ORE); }
+
+    public static Object IRON_ORE() { return getOrCreate(net.minecraft.world.level.block.Blocks.IRON_ORE); }
+    public static Object field_150366_p() { return getOrCreate(net.minecraft.world.level.block.Blocks.IRON_ORE); }
+
+    public static Object COAL_ORE() { return getOrCreate(net.minecraft.world.level.block.Blocks.COAL_ORE); }
+    public static Object field_150365_q() { return getOrCreate(net.minecraft.world.level.block.Blocks.COAL_ORE); }
+
+    public static Object LOG() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_LOG); }
+    public static Object field_150364_r() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_LOG); }
+
+    public static Object LOG2() { return getOrCreate(net.minecraft.world.level.block.Blocks.ACACIA_LOG); }
+    public static Object field_150363_s() { return getOrCreate(net.minecraft.world.level.block.Blocks.ACACIA_LOG); }
+
+    public static Object LEAVES() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_LEAVES); }
+    public static Object field_150362_t() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_LEAVES); }
+
+    public static Object LEAVES2() { return getOrCreate(net.minecraft.world.level.block.Blocks.ACACIA_LEAVES); }
+    public static Object field_150361_u() { return getOrCreate(net.minecraft.world.level.block.Blocks.ACACIA_LEAVES); }
+
+    public static Object SPONGE() { return getOrCreate(net.minecraft.world.level.block.Blocks.SPONGE); }
+    public static Object field_150360_v() { return getOrCreate(net.minecraft.world.level.block.Blocks.SPONGE); }
+
+    public static Object GLASS() { return getOrCreate(net.minecraft.world.level.block.Blocks.GLASS); }
+    public static Object field_150359_w() { return getOrCreate(net.minecraft.world.level.block.Blocks.GLASS); }
+
+    public static Object LAPIS_ORE() { return getOrCreate(net.minecraft.world.level.block.Blocks.LAPIS_ORE); }
+    public static Object field_150369_x() { return getOrCreate(net.minecraft.world.level.block.Blocks.LAPIS_ORE); }
+
+    public static Object LAPIS_BLOCK() { return getOrCreate(net.minecraft.world.level.block.Blocks.LAPIS_BLOCK); }
+    public static Object field_150368_y() { return getOrCreate(net.minecraft.world.level.block.Blocks.LAPIS_BLOCK); }
+
+    public static Object DISPENSER() { return getOrCreate(net.minecraft.world.level.block.Blocks.DISPENSER); }
+    public static Object field_150367_z() { return getOrCreate(net.minecraft.world.level.block.Blocks.DISPENSER); }
+
+    public static Object SANDSTONE() { return getOrCreate(net.minecraft.world.level.block.Blocks.SANDSTONE); }
+    public static Object field_150370_A() { return getOrCreate(net.minecraft.world.level.block.Blocks.SANDSTONE); }
+
+    public static Object NOTEBLOCK() { return getOrCreate(net.minecraft.world.level.block.Blocks.NOTE_BLOCK); }
+    public static Object field_150371_B() { return getOrCreate(net.minecraft.world.level.block.Blocks.NOTE_BLOCK); }
+
+    public static Object BED() { return getOrCreate(net.minecraft.world.level.block.Blocks.RED_BED); }
+    public static Object field_150372_C() { return getOrCreate(net.minecraft.world.level.block.Blocks.RED_BED); }
+
+    public static Object GOLDEN_RAIL() { return getOrCreate(net.minecraft.world.level.block.Blocks.POWERED_RAIL); }
+    public static Object field_150373_D() { return getOrCreate(net.minecraft.world.level.block.Blocks.POWERED_RAIL); }
+
+    public static Object DETECTOR_RAIL() { return getOrCreate(net.minecraft.world.level.block.Blocks.DETECTOR_RAIL); }
+    public static Object field_150374_E() { return getOrCreate(net.minecraft.world.level.block.Blocks.DETECTOR_RAIL); }
+
+    public static Object STICKY_PISTON() { return getOrCreate(net.minecraft.world.level.block.Blocks.STICKY_PISTON); }
+    public static Object field_150375_F() { return getOrCreate(net.minecraft.world.level.block.Blocks.STICKY_PISTON); }
+
+    public static Object WEB() { return getOrCreate(net.minecraft.world.level.block.Blocks.COBWEB); }
+    public static Object field_150376_G() { return getOrCreate(net.minecraft.world.level.block.Blocks.COBWEB); }
+
+    public static Object TALLGRASS() { return getOrCreate(net.minecraft.world.level.block.Blocks.TALL_GRASS); }
+    public static Object field_150377_H() { return getOrCreate(net.minecraft.world.level.block.Blocks.TALL_GRASS); }
+
+    public static Object DEADBUSH() { return getOrCreate(net.minecraft.world.level.block.Blocks.DEAD_BUSH); }
+    public static Object field_150378_I() { return getOrCreate(net.minecraft.world.level.block.Blocks.DEAD_BUSH); }
+
+    public static Object PISTON() { return getOrCreate(net.minecraft.world.level.block.Blocks.PISTON); }
+    public static Object field_150331_J() { return getOrCreate(net.minecraft.world.level.block.Blocks.PISTON); }
+
+    public static Object PISTON_HEAD() { return getOrCreate(net.minecraft.world.level.block.Blocks.PISTON_HEAD); }
+    public static Object field_150332_K() { return getOrCreate(net.minecraft.world.level.block.Blocks.PISTON_HEAD); }
+
+    public static Object WOOL() { return getOrCreate(net.minecraft.world.level.block.Blocks.WHITE_WOOL); }
+    public static Object field_150325_L() { return getOrCreate(net.minecraft.world.level.block.Blocks.WHITE_WOOL); }
+
+    public static Object PISTON_EXTENSION() { return getOrCreate(net.minecraft.world.level.block.Blocks.MOVING_PISTON); }
+    public static Object field_150326_M() { return getOrCreate(net.minecraft.world.level.block.Blocks.MOVING_PISTON); }
+
+    public static Object YELLOW_FLOWER() { return getOrCreate(net.minecraft.world.level.block.Blocks.DANDELION); }
+    public static Object field_150327_N() { return getOrCreate(net.minecraft.world.level.block.Blocks.DANDELION); }
+
+    public static Object RED_FLOWER() { return getOrCreate(net.minecraft.world.level.block.Blocks.POPPY); }
+    public static Object field_150328_O() { return getOrCreate(net.minecraft.world.level.block.Blocks.POPPY); }
+
+    public static Object BROWN_MUSHROOM() { return getOrCreate(net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM); }
+    public static Object field_150337_P() { return getOrCreate(net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM); }
+
+    public static Object RED_MUSHROOM() { return getOrCreate(net.minecraft.world.level.block.Blocks.RED_MUSHROOM); }
+    public static Object field_150338_Q() { return getOrCreate(net.minecraft.world.level.block.Blocks.RED_MUSHROOM); }
+
+    public static Object GOLD_BLOCK() { return getOrCreate(net.minecraft.world.level.block.Blocks.GOLD_BLOCK); }
+    public static Object field_150339_R() { return getOrCreate(net.minecraft.world.level.block.Blocks.GOLD_BLOCK); }
+
+    public static Object IRON_BLOCK() { return getOrCreate(net.minecraft.world.level.block.Blocks.IRON_BLOCK); }
+    public static Object field_150335_S() { return getOrCreate(net.minecraft.world.level.block.Blocks.IRON_BLOCK); }
+
+    public static Object DOUBLE_STONE_SLAB() { return getOrCreate(net.minecraft.world.level.block.Blocks.SMOOTH_STONE_SLAB); }
+    public static Object field_150336_T() { return getOrCreate(net.minecraft.world.level.block.Blocks.SMOOTH_STONE_SLAB); }
+
+    public static Object STONE_SLAB() { return getOrCreate(net.minecraft.world.level.block.Blocks.STONE_SLAB); }
+    public static Object field_150333_U() { return getOrCreate(net.minecraft.world.level.block.Blocks.STONE_SLAB); }
+
+    public static Object BRICK_BLOCK() { return getOrCreate(net.minecraft.world.level.block.Blocks.BRICKS); }
+    public static Object field_150334_V() { return getOrCreate(net.minecraft.world.level.block.Blocks.BRICKS); }
+
+    public static Object TNT() { return getOrCreate(net.minecraft.world.level.block.Blocks.TNT); }
+    public static Object field_150330_W() { return getOrCreate(net.minecraft.world.level.block.Blocks.TNT); }
+
+    public static Object BOOKSHELF() { return getOrCreate(net.minecraft.world.level.block.Blocks.BOOKSHELF); }
+    public static Object field_150324_X() { return getOrCreate(net.minecraft.world.level.block.Blocks.BOOKSHELF); }
+
+    public static Object MOSSY_COBBLESTONE() { return getOrCreate(net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE); }
+    public static Object field_150341_Y() { return getOrCreate(net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE); }
+
+    public static Object OBSIDIAN() { return getOrCreate(net.minecraft.world.level.block.Blocks.OBSIDIAN); }
+    public static Object field_150343_Z() { return getOrCreate(net.minecraft.world.level.block.Blocks.OBSIDIAN); }
+
+    public static Object TORCH() { return getOrCreate(net.minecraft.world.level.block.Blocks.TORCH); }
+    public static Object field_150478_aa() { return getOrCreate(net.minecraft.world.level.block.Blocks.TORCH); }
+
+    public static Object FIRE() { return getOrCreate(net.minecraft.world.level.block.Blocks.FIRE); }
+    public static Object field_150480_ab() { return getOrCreate(net.minecraft.world.level.block.Blocks.FIRE); }
+
+    public static Object MOB_SPAWNER() { return getOrCreate(net.minecraft.world.level.block.Blocks.SPAWNER); }
+    public static Object field_150474_ac() { return getOrCreate(net.minecraft.world.level.block.Blocks.SPAWNER); }
+
+    public static Object OAK_STAIRS() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_STAIRS); }
+    public static Object field_150476_ad() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_STAIRS); }
+
+    public static Object CHEST() { return getOrCreate(net.minecraft.world.level.block.Blocks.CHEST); }
+    public static Object field_150486_ae() { return getOrCreate(net.minecraft.world.level.block.Blocks.CHEST); }
+
+    public static Object REDSTONE_WIRE() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_WIRE); }
+    public static Object field_150488_af() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_WIRE); }
+
+    public static Object DIAMOND_ORE() { return getOrCreate(net.minecraft.world.level.block.Blocks.DIAMOND_ORE); }
+    public static Object field_150482_ag() { return getOrCreate(net.minecraft.world.level.block.Blocks.DIAMOND_ORE); }
+
+    public static Object DIAMOND_BLOCK() { return getOrCreate(net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK); }
+    public static Object field_150484_ah() { return getOrCreate(net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK); }
+
+    public static Object CRAFTING_TABLE() { return getOrCreate(net.minecraft.world.level.block.Blocks.CRAFTING_TABLE); }
+    public static Object field_150462_ai() { return getOrCreate(net.minecraft.world.level.block.Blocks.CRAFTING_TABLE); }
+
+    public static Object WHEAT() { return getOrCreate(net.minecraft.world.level.block.Blocks.WHEAT); }
+    public static Object field_150464_aj() { return getOrCreate(net.minecraft.world.level.block.Blocks.WHEAT); }
+
+    public static Object FARMLAND() { return getOrCreate(net.minecraft.world.level.block.Blocks.FARMLAND); }
+    public static Object field_150460_ak() { return getOrCreate(net.minecraft.world.level.block.Blocks.FARMLAND); }
+
+    public static Object FURNACE() { return getOrCreate(net.minecraft.world.level.block.Blocks.FURNACE); }
+    public static Object field_150461_al() { return getOrCreate(net.minecraft.world.level.block.Blocks.FURNACE); }
+
+    public static Object LIT_FURNACE() { return getOrCreate(net.minecraft.world.level.block.Blocks.FURNACE); }
+    public static Object field_150470_am() { return getOrCreate(net.minecraft.world.level.block.Blocks.FURNACE); }
+
+    public static Object STANDING_SIGN() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_SIGN); }
+    public static Object field_150472_an() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_SIGN); }
+
+    public static Object OAK_DOOR() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_DOOR); }
+    public static Object field_150466_ao() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_DOOR); }
+
+    public static Object LADDER() { return getOrCreate(net.minecraft.world.level.block.Blocks.LADDER); }
+    public static Object field_150468_ap() { return getOrCreate(net.minecraft.world.level.block.Blocks.LADDER); }
+
+    public static Object RAIL() { return getOrCreate(net.minecraft.world.level.block.Blocks.RAIL); }
+    public static Object field_150409_aq() { return getOrCreate(net.minecraft.world.level.block.Blocks.RAIL); }
+
+    public static Object STONE_STAIRS() { return getOrCreate(net.minecraft.world.level.block.Blocks.COBBLESTONE_STAIRS); }
+    public static Object field_150411_ar() { return getOrCreate(net.minecraft.world.level.block.Blocks.COBBLESTONE_STAIRS); }
+
+    public static Object WALL_SIGN() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_WALL_SIGN); }
+    public static Object field_150444_as() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_WALL_SIGN); }
+
+    public static Object LEVER() { return getOrCreate(net.minecraft.world.level.block.Blocks.LEVER); }
+    public static Object field_150442_at() { return getOrCreate(net.minecraft.world.level.block.Blocks.LEVER); }
+
+    public static Object STONE_PRESSURE_PLATE() { return getOrCreate(net.minecraft.world.level.block.Blocks.STONE_PRESSURE_PLATE); }
+    public static Object field_150443_au() { return getOrCreate(net.minecraft.world.level.block.Blocks.STONE_PRESSURE_PLATE); }
+
+    public static Object IRON_DOOR() { return getOrCreate(net.minecraft.world.level.block.Blocks.IRON_DOOR); }
+    public static Object field_150440_av() { return getOrCreate(net.minecraft.world.level.block.Blocks.IRON_DOOR); }
+
+    public static Object WOODEN_PRESSURE_PLATE() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_PRESSURE_PLATE); }
+    public static Object field_150441_aw() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_PRESSURE_PLATE); }
+
+    public static Object REDSTONE_ORE() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_ORE); }
+    public static Object field_150450_ax() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_ORE); }
+
+    public static Object LIT_REDSTONE_ORE() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_ORE); }
+    public static Object field_150449_ay() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_ORE); }
+
+    public static Object UNLIT_REDSTONE_TORCH() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_WALL_TORCH); }
+    public static Object field_150447_az() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_WALL_TORCH); }
+
+    public static Object REDSTONE_TORCH() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_TORCH); }
+    public static Object field_150448_A() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_TORCH); }
+
+    public static Object STONE_BUTTON() { return getOrCreate(net.minecraft.world.level.block.Blocks.STONE_BUTTON); }
+    public static Object field_150445_B() { return getOrCreate(net.minecraft.world.level.block.Blocks.STONE_BUTTON); }
+
+    public static Object SNOW_LAYER() { return getOrCreate(net.minecraft.world.level.block.Blocks.SNOW); }
+    public static Object field_150446_C() { return getOrCreate(net.minecraft.world.level.block.Blocks.SNOW); }
+
+    public static Object ICE() { return getOrCreate(net.minecraft.world.level.block.Blocks.ICE); }
+    public static Object field_150432_D() { return getOrCreate(net.minecraft.world.level.block.Blocks.ICE); }
+
+    public static Object SNOW() { return getOrCreate(net.minecraft.world.level.block.Blocks.SNOW_BLOCK); }
+    public static Object field_150433_E() { return getOrCreate(net.minecraft.world.level.block.Blocks.SNOW_BLOCK); }
+
+    public static Object CACTUS() { return getOrCreate(net.minecraft.world.level.block.Blocks.CACTUS); }
+    public static Object field_150434_F() { return getOrCreate(net.minecraft.world.level.block.Blocks.CACTUS); }
+
+    public static Object CLAY() { return getOrCreate(net.minecraft.world.level.block.Blocks.CLAY); }
+    public static Object field_150435_G() { return getOrCreate(net.minecraft.world.level.block.Blocks.CLAY); }
+
+    public static Object REEDS() { return getOrCreate(net.minecraft.world.level.block.Blocks.SUGAR_CANE); }
+    public static Object field_150436_H() { return getOrCreate(net.minecraft.world.level.block.Blocks.SUGAR_CANE); }
+
+    public static Object JUKEBOX() { return getOrCreate(net.minecraft.world.level.block.Blocks.JUKEBOX); }
+    public static Object field_150437_I() { return getOrCreate(net.minecraft.world.level.block.Blocks.JUKEBOX); }
+
+    public static Object OAK_FENCE() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_FENCE); }
+    public static Object field_150422_J() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_FENCE); }
+
+    public static Object PUMPKIN() { return getOrCreate(net.minecraft.world.level.block.Blocks.PUMPKIN); }
+    public static Object field_150423_K() { return getOrCreate(net.minecraft.world.level.block.Blocks.PUMPKIN); }
+
+    public static Object NETHERRACK() { return getOrCreate(net.minecraft.world.level.block.Blocks.NETHERRACK); }
+    public static Object field_150424_L() { return getOrCreate(net.minecraft.world.level.block.Blocks.NETHERRACK); }
+
+    public static Object SOUL_SAND() { return getOrCreate(net.minecraft.world.level.block.Blocks.SOUL_SAND); }
+    public static Object field_150425_M() { return getOrCreate(net.minecraft.world.level.block.Blocks.SOUL_SAND); }
+
+    public static Object GLOWSTONE() { return getOrCreate(net.minecraft.world.level.block.Blocks.GLOWSTONE); }
+    public static Object field_150426_N() { return getOrCreate(net.minecraft.world.level.block.Blocks.GLOWSTONE); }
+
+    public static Object PORTAL() { return getOrCreate(net.minecraft.world.level.block.Blocks.NETHER_PORTAL); }
+    public static Object field_150427_O() { return getOrCreate(net.minecraft.world.level.block.Blocks.NETHER_PORTAL); }
+
+    public static Object LIT_PUMPKIN() { return getOrCreate(net.minecraft.world.level.block.Blocks.JACK_O_LANTERN); }
+    public static Object field_150428_P() { return getOrCreate(net.minecraft.world.level.block.Blocks.JACK_O_LANTERN); }
+
+    public static Object CAKE() { return getOrCreate(net.minecraft.world.level.block.Blocks.CAKE); }
+    public static Object field_150421_Q() { return getOrCreate(net.minecraft.world.level.block.Blocks.CAKE); }
+
+    public static Object UNPOWERED_REPEATER() { return getOrCreate(net.minecraft.world.level.block.Blocks.REPEATER); }
+    public static Object field_150413_R() { return getOrCreate(net.minecraft.world.level.block.Blocks.REPEATER); }
+
+    public static Object POWERED_REPEATER() { return getOrCreate(net.minecraft.world.level.block.Blocks.REPEATER); }
+    public static Object field_150412_S() { return getOrCreate(net.minecraft.world.level.block.Blocks.REPEATER); }
+
+    public static Object TRAPDOOR() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_TRAPDOOR); }
+    public static Object field_150415_T() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_TRAPDOOR); }
+
+    public static Object MONSTER_EGG() { return getOrCreate(net.minecraft.world.level.block.Blocks.INFESTED_STONE); }
+    public static Object field_150414_U() { return getOrCreate(net.minecraft.world.level.block.Blocks.INFESTED_STONE); }
+
+    public static Object STONEBRICK() { return getOrCreate(net.minecraft.world.level.block.Blocks.STONE_BRICKS); }
+    public static Object field_150417_V() { return getOrCreate(net.minecraft.world.level.block.Blocks.STONE_BRICKS); }
+
+    public static Object BROWN_MUSHROOM_BLOCK() { return getOrCreate(net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM_BLOCK); }
+    public static Object field_150416_W() { return getOrCreate(net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM_BLOCK); }
+
+    public static Object RED_MUSHROOM_BLOCK() { return getOrCreate(net.minecraft.world.level.block.Blocks.RED_MUSHROOM_BLOCK); }
+    public static Object field_150419_X() { return getOrCreate(net.minecraft.world.level.block.Blocks.RED_MUSHROOM_BLOCK); }
+
+    public static Object IRON_BARS() { return getOrCreate(net.minecraft.world.level.block.Blocks.IRON_BARS); }
+    public static Object field_150418_Y() { return getOrCreate(net.minecraft.world.level.block.Blocks.IRON_BARS); }
+
+    public static Object GLASS_PANE() { return getOrCreate(net.minecraft.world.level.block.Blocks.GLASS_PANE); }
+    public static Object field_150420_Z() { return getOrCreate(net.minecraft.world.level.block.Blocks.GLASS_PANE); }
+
+    public static Object MELON_BLOCK() { return getOrCreate(net.minecraft.world.level.block.Blocks.MELON); }
+    public static Object field_150394_aa() { return getOrCreate(net.minecraft.world.level.block.Blocks.MELON); }
+
+    public static Object PUMPKIN_STEM() { return getOrCreate(net.minecraft.world.level.block.Blocks.PUMPKIN_STEM); }
+    public static Object field_150393_ab() { return getOrCreate(net.minecraft.world.level.block.Blocks.PUMPKIN_STEM); }
+
+    public static Object MELON_STEM() { return getOrCreate(net.minecraft.world.level.block.Blocks.MELON_STEM); }
+    public static Object field_150396_ac() { return getOrCreate(net.minecraft.world.level.block.Blocks.MELON_STEM); }
+
+    public static Object VINE() { return getOrCreate(net.minecraft.world.level.block.Blocks.VINE); }
+    public static Object field_150395_ad() { return getOrCreate(net.minecraft.world.level.block.Blocks.VINE); }
+
+    public static Object FENCE_GATE() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_FENCE_GATE); }
+    public static Object field_150398_ae() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_FENCE_GATE); }
+
+    public static Object BRICK_STAIRS() { return getOrCreate(net.minecraft.world.level.block.Blocks.BRICK_STAIRS); }
+    public static Object field_150397_af() { return getOrCreate(net.minecraft.world.level.block.Blocks.BRICK_STAIRS); }
+
+    public static Object STONE_BRICK_STAIRS() { return getOrCreate(net.minecraft.world.level.block.Blocks.STONE_BRICK_STAIRS); }
+    public static Object field_150399_ag() { return getOrCreate(net.minecraft.world.level.block.Blocks.STONE_BRICK_STAIRS); }
+
+    public static Object MYCELIUM() { return getOrCreate(net.minecraft.world.level.block.Blocks.MYCELIUM); }
+    public static Object field_150391_ah() { return getOrCreate(net.minecraft.world.level.block.Blocks.MYCELIUM); }
+
+    public static Object WATERLILY() { return getOrCreate(net.minecraft.world.level.block.Blocks.LILY_PAD); }
+    public static Object field_150392_ai() { return getOrCreate(net.minecraft.world.level.block.Blocks.LILY_PAD); }
+
+    public static Object NETHER_BRICK() { return getOrCreate(net.minecraft.world.level.block.Blocks.NETHER_BRICKS); }
+    public static Object field_150385_aj() { return getOrCreate(net.minecraft.world.level.block.Blocks.NETHER_BRICKS); }
+
+    public static Object NETHER_BRICK_FENCE() { return getOrCreate(net.minecraft.world.level.block.Blocks.NETHER_BRICK_FENCE); }
+    public static Object field_150386_ak() { return getOrCreate(net.minecraft.world.level.block.Blocks.NETHER_BRICK_FENCE); }
+
+    public static Object NETHER_BRICK_STAIRS() { return getOrCreate(net.minecraft.world.level.block.Blocks.NETHER_BRICK_STAIRS); }
+    public static Object field_150387_al() { return getOrCreate(net.minecraft.world.level.block.Blocks.NETHER_BRICK_STAIRS); }
+
+    public static Object NETHER_WART() { return getOrCreate(net.minecraft.world.level.block.Blocks.NETHER_WART); }
+    public static Object field_150388_am() { return getOrCreate(net.minecraft.world.level.block.Blocks.NETHER_WART); }
+
+    public static Object ENCHANTING_TABLE() { return getOrCreate(net.minecraft.world.level.block.Blocks.ENCHANTING_TABLE); }
+    public static Object field_150381_an() { return getOrCreate(net.minecraft.world.level.block.Blocks.ENCHANTING_TABLE); }
+
+    public static Object BREWING_STAND() { return getOrCreate(net.minecraft.world.level.block.Blocks.BREWING_STAND); }
+    public static Object field_150382_ao() { return getOrCreate(net.minecraft.world.level.block.Blocks.BREWING_STAND); }
+
+    public static Object CAULDRON() { return getOrCreate(net.minecraft.world.level.block.Blocks.CAULDRON); }
+    public static Object field_150383_ap() { return getOrCreate(net.minecraft.world.level.block.Blocks.CAULDRON); }
+
+    public static Object END_PORTAL() { return getOrCreate(net.minecraft.world.level.block.Blocks.END_PORTAL); }
+    public static Object field_150384_aq() { return getOrCreate(net.minecraft.world.level.block.Blocks.END_PORTAL); }
+
+    public static Object END_PORTAL_FRAME() { return getOrCreate(net.minecraft.world.level.block.Blocks.END_PORTAL_FRAME); }
+    public static Object field_150379_ar() { return getOrCreate(net.minecraft.world.level.block.Blocks.END_PORTAL_FRAME); }
+
+    public static Object END_STONE() { return getOrCreate(net.minecraft.world.level.block.Blocks.END_STONE); }
+    public static Object field_150380_as() { return getOrCreate(net.minecraft.world.level.block.Blocks.END_STONE); }
+
+    public static Object DRAGON_EGG() { return getOrCreate(net.minecraft.world.level.block.Blocks.DRAGON_EGG); }
+    public static Object field_150404_at() { return getOrCreate(net.minecraft.world.level.block.Blocks.DRAGON_EGG); }
+
+    public static Object REDSTONE_LAMP() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_LAMP); }
+    public static Object field_150401_au() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_LAMP); }
+
+    public static Object LIT_REDSTONE_LAMP() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_LAMP); }
+    public static Object field_150402_av() { return getOrCreate(net.minecraft.world.level.block.Blocks.REDSTONE_LAMP); }
+
+    public static Object DOUBLE_WOODEN_SLAB() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_SLAB); }
+    public static Object field_150403_aw() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_SLAB); }
+
+    public static Object WOODEN_SLAB() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_SLAB); }
+    public static Object field_150400_ax() { return getOrCreate(net.minecraft.world.level.block.Blocks.OAK_SLAB); }
+
+    public static Object COCOA() { return getOrCreate(net.minecraft.world.level.block.Blocks.COCOA); }
+    public static Object field_150407_ay() { return getOrCreate(net.minecraft.world.level.block.Blocks.COCOA); }
+
+    public static Object SANDSTONE_STAIRS() { return getOrCreate(net.minecraft.world.level.block.Blocks.SANDSTONE_STAIRS); }
+    public static Object field_150408_az() { return getOrCreate(net.minecraft.world.level.block.Blocks.SANDSTONE_STAIRS); }
+
+    public static Object EMERALD_ORE() { return getOrCreate(net.minecraft.world.level.block.Blocks.EMERALD_ORE); }
+    public static Object field_150405_aA() { return getOrCreate(net.minecraft.world.level.block.Blocks.EMERALD_ORE); }
+
+    public static Object ENDER_CHEST() { return getOrCreate(net.minecraft.world.level.block.Blocks.ENDER_CHEST); }
+    public static Object field_150406_aB() { return getOrCreate(net.minecraft.world.level.block.Blocks.ENDER_CHEST); }
+
+    public static Object TRIPWIRE_HOOK() { return getOrCreate(net.minecraft.world.level.block.Blocks.TRIPWIRE_HOOK); }
+    public static Object field_150511_aC() { return getOrCreate(net.minecraft.world.level.block.Blocks.TRIPWIRE_HOOK); }
+
+    public static Object TRIPWIRE() { return getOrCreate(net.minecraft.world.level.block.Blocks.TRIPWIRE); }
+    public static Object field_150512_aD() { return getOrCreate(net.minecraft.world.level.block.Blocks.TRIPWIRE); }
+
+    public static Object EMERALD_BLOCK() { return getOrCreate(net.minecraft.world.level.block.Blocks.EMERALD_BLOCK); }
+    public static Object field_150513_aE() { return getOrCreate(net.minecraft.world.level.block.Blocks.EMERALD_BLOCK); }
+
+    public static Object SPRUCE_STAIRS() { return getOrCreate(net.minecraft.world.level.block.Blocks.SPRUCE_STAIRS); }
+    public static Object field_150509_aF() { return getOrCreate(net.minecraft.world.level.block.Blocks.SPRUCE_STAIRS); }
 }

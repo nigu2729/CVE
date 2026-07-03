@@ -1,340 +1,509 @@
 package com.crossversionenabler.compat.wrapper;
 
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import org.slf4j.Logger;
-import com.mojang.logging.LogUtils;
+import com.crossversionenabler.compat.adapter.LegacyItem;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * 1.12.2の net.minecraft.init.Items をエミュレート
- * 古いModが参照する Mojmap名（1.20.1標準）と SRG名（1.12.2難読化名）の両方を提供
- */
 public class ItemsWrapper {
-    private static final Logger LOGGER = LogUtils.getLogger();
 
-    // ==========================================
-    // Mojmap名 (1.20.1の標準的な名前)
-    // ==========================================
-    public static final Item AIR = Items.AIR;
-    public static final Item STONE = Items.STONE;
-    public static final Item GRASS_BLOCK = Items.GRASS_BLOCK;
-    public static final Item DIRT = Items.DIRT;
-    public static final Item COBBLESTONE = Items.COBBLESTONE;
-    public static final Item OAK_PLANKS = Items.OAK_PLANKS;
-    public static final Item BEDROCK = Items.BEDROCK;
-    public static final Item SAND = Items.SAND;
-    public static final Item GRAVEL = Items.GRAVEL;
-    public static final Item GOLD_ORE = Items.GOLD_ORE;
-    public static final Item IRON_ORE = Items.IRON_ORE;
-    public static final Item COAL_ORE = Items.COAL_ORE;
-    public static final Item OAK_LOG = Items.OAK_LOG;
-    public static final Item OAK_LEAVES = Items.OAK_LEAVES;
-    public static final Item SPONGE = Items.SPONGE;
-    public static final Item GLASS = Items.GLASS;
-    public static final Item LAPIS_ORE = Items.LAPIS_ORE;
-    public static final Item DISPENSER = Items.DISPENSER;
-    public static final Item SANDSTONE = Items.SANDSTONE;
-    public static final Item NOTE_BLOCK = Items.NOTE_BLOCK;
-    public static final Item RED_BED = Items.RED_BED;
-    public static final Item POWERED_RAIL = Items.POWERED_RAIL;
-    public static final Item DETECTOR_RAIL = Items.DETECTOR_RAIL;
-    public static final Item STICKY_PISTON = Items.STICKY_PISTON;
-    public static final Item COBWEB = Items.COBWEB;
-    public static final Item GRASS = Items.GRASS;
-    public static final Item DEAD_BUSH = Items.DEAD_BUSH;
-    public static final Item PISTON = Items.PISTON;
-    public static final Item WHITE_WOOL = Items.WHITE_WOOL;
-    public static final Item DANDELION = Items.DANDELION;
-    public static final Item POPPY = Items.POPPY;
-    public static final Item BROWN_MUSHROOM = Items.BROWN_MUSHROOM;
-    public static final Item RED_MUSHROOM = Items.RED_MUSHROOM;
-    public static final Item GOLD_BLOCK = Items.GOLD_BLOCK;
-    public static final Item IRON_BLOCK = Items.IRON_BLOCK;
-    public static final Item BRICKS = Items.BRICKS;
-    public static final Item TNT = Items.TNT;
-    public static final Item BOOKSHELF = Items.BOOKSHELF;
-    public static final Item MOSSY_COBBLESTONE = Items.MOSSY_COBBLESTONE;
-    public static final Item OBSIDIAN = Items.OBSIDIAN;
-    public static final Item TORCH = Items.TORCH;
-    public static final Item FIRE = Items.TORCH;
-    public static final Item SPAWNER = Items.SPAWNER;
-    public static final Item OAK_STAIRS = Items.OAK_STAIRS;
-    public static final Item CHEST = Items.CHEST;
-    public static final Item DIAMOND_ORE = Items.DIAMOND_ORE;
-    public static final Item DIAMOND_BLOCK = Items.DIAMOND_BLOCK;
-    public static final Item CRAFTING_TABLE = Items.CRAFTING_TABLE;
-    public static final Item WHEAT = Items.WHEAT;
-    public static final Item FARMLAND = Items.FARMLAND;
-    public static final Item FURNACE = Items.FURNACE;
-    public static final Item LADDER = Items.LADDER;
-    public static final Item RAIL = Items.RAIL;
-    public static final Item STONE_STAIRS = Items.STONE_STAIRS;
-    public static final Item LEVER = Items.LEVER;
-    public static final Item STONE_PRESSURE_PLATE = Items.STONE_PRESSURE_PLATE;
-    public static final Item OAK_PRESSURE_PLATE = Items.OAK_PRESSURE_PLATE;
-    public static final Item REDSTONE_ORE = Items.REDSTONE_ORE;
-    public static final Item REDSTONE_TORCH = Items.REDSTONE_TORCH;
-    public static final Item STONE_BUTTON = Items.STONE_BUTTON;
-    public static final Item SNOW = Items.SNOW;
-    public static final Item ICE = Items.ICE;
-    public static final Item SNOW_BLOCK = Items.SNOW_BLOCK;
-    public static final Item CACTUS = Items.CACTUS;
-    public static final Item CLAY = Items.CLAY;
-    public static final Item JUKEBOX = Items.JUKEBOX;
-    public static final Item OAK_FENCE = Items.OAK_FENCE;
-    public static final Item PUMPKIN = Items.PUMPKIN;
-    public static final Item NETHERRACK = Items.NETHERRACK;
-    public static final Item SOUL_SAND = Items.SOUL_SAND;
-    public static final Item GLOWSTONE = Items.GLOWSTONE;
-    public static final Item NETHER_PORTAL = Items.TORCH;
-    public static final Item JACK_O_LANTERN = Items.JACK_O_LANTERN;
-    public static final Item OAK_TRAPDOOR = Items.OAK_TRAPDOOR;
-    public static final Item STONE_BRICKS = Items.STONE_BRICKS;
-    public static final Item BROWN_MUSHROOM_BLOCK = Items.BROWN_MUSHROOM_BLOCK;
-    public static final Item RED_MUSHROOM_BLOCK = Items.RED_MUSHROOM_BLOCK;
-    public static final Item IRON_BARS = Items.IRON_BARS;
-    public static final Item GLASS_PANE = Items.GLASS_PANE;
-    public static final Item MELON = Items.MELON;
-    public static final Item VINE = Items.VINE;
-    public static final Item OAK_FENCE_GATE = Items.OAK_FENCE_GATE;
-    public static final Item MYCELIUM = Items.MYCELIUM;
-    public static final Item LILY_PAD = Items.LILY_PAD;
-    public static final Item NETHER_BRICKS = Items.NETHER_BRICKS;
-    public static final Item ENCHANTING_TABLE = Items.ENCHANTING_TABLE;
-    public static final Item END_PORTAL = Items.TORCH;
-    public static final Item END_PORTAL_FRAME = Items.END_PORTAL_FRAME;
-    public static final Item END_STONE = Items.END_STONE;
-    public static final Item DRAGON_EGG = Items.DRAGON_EGG;
-    public static final Item REDSTONE_LAMP = Items.REDSTONE_LAMP;
-    public static final Item EMERALD_ORE = Items.EMERALD_ORE;
-    public static final Item EMERALD_BLOCK = Items.EMERALD_BLOCK;
-    public static final Item COMMAND_BLOCK = Items.COMMAND_BLOCK;
-    public static final Item BEACON = Items.BEACON;
-    public static final Item ANVIL = Items.ANVIL;
-    public static final Item TRAPPED_CHEST = Items.TRAPPED_CHEST;
-    public static final Item LIGHT_WEIGHTED_PRESSURE_PLATE = Items.LIGHT_WEIGHTED_PRESSURE_PLATE;
-    public static final Item HEAVY_WEIGHTED_PRESSURE_PLATE = Items.HEAVY_WEIGHTED_PRESSURE_PLATE;
-    public static final Item DAYLIGHT_DETECTOR = Items.DAYLIGHT_DETECTOR;
-    public static final Item REDSTONE_BLOCK = Items.REDSTONE_BLOCK;
-    public static final Item NETHER_QUARTZ_ORE = Items.NETHER_QUARTZ_ORE;
-    public static final Item HOPPER = Items.HOPPER;
-    public static final Item QUARTZ_BLOCK = Items.QUARTZ_BLOCK;
-    public static final Item DROPPER = Items.DROPPER;
-    public static final Item SLIME_BLOCK = Items.SLIME_BLOCK;
-    public static final Item BARRIER = Items.BARRIER;
-    public static final Item IRON_TRAPDOOR = Items.IRON_TRAPDOOR;
-    public static final Item PRISMARINE = Items.PRISMARINE;
-    public static final Item SEA_LANTERN = Items.SEA_LANTERN;
-    public static final Item HAY_BLOCK = Items.HAY_BLOCK;
-    public static final Item WHITE_CARPET = Items.WHITE_CARPET;
-    public static final Item TERRACOTTA = Items.TERRACOTTA;
-    public static final Item COAL_BLOCK = Items.COAL_BLOCK;
-    public static final Item PACKED_ICE = Items.PACKED_ICE;
-    public static final Item APPLE = Items.APPLE;
-    public static final Item BOW = Items.BOW;
-    public static final Item ARROW = Items.ARROW;
-    public static final Item COAL = Items.COAL;
-    public static final Item DIAMOND = Items.DIAMOND;
-    public static final Item IRON_INGOT = Items.IRON_INGOT;
-    public static final Item GOLD_INGOT = Items.GOLD_INGOT;
-    public static final Item IRON_SWORD = Items.IRON_SWORD;
-    public static final Item WOODEN_SWORD = Items.WOODEN_SWORD;
-    public static final Item WOODEN_SHOVEL = Items.WOODEN_SHOVEL;
-    public static final Item WOODEN_PICKAXE = Items.WOODEN_PICKAXE;
-    public static final Item WOODEN_AXE = Items.WOODEN_AXE;
-    public static final Item STONE_SWORD = Items.STONE_SWORD;
-    public static final Item STONE_SHOVEL = Items.STONE_SHOVEL;
-    public static final Item STONE_PICKAXE = Items.STONE_PICKAXE;
-    public static final Item STONE_AXE = Items.STONE_AXE;
-    public static final Item DIAMOND_SWORD = Items.DIAMOND_SWORD;
-    public static final Item DIAMOND_SHOVEL = Items.DIAMOND_SHOVEL;
-    public static final Item DIAMOND_PICKAXE = Items.DIAMOND_PICKAXE;
-    public static final Item DIAMOND_AXE = Items.DIAMOND_AXE;
-    public static final Item STICK = Items.STICK;
-    public static final Item BOWL = Items.BOWL;
-    public static final Item MUSHROOM_STEW = Items.MUSHROOM_STEW;
-    public static final Item GOLDEN_SWORD = Items.GOLDEN_SWORD;
-    public static final Item GOLDEN_SHOVEL = Items.GOLDEN_SHOVEL;
-    public static final Item GOLDEN_PICKAXE = Items.GOLDEN_PICKAXE;
-    public static final Item GOLDEN_AXE = Items.GOLDEN_AXE;
-    public static final Item STRING = Items.STRING;
-    public static final Item FEATHER = Items.FEATHER;
-    public static final Item GUNPOWDER = Items.GUNPOWDER;
-    public static final Item WOODEN_HOE = Items.WOODEN_HOE;
-    public static final Item STONE_HOE = Items.STONE_HOE;
-    public static final Item IRON_HOE = Items.IRON_HOE;
-    public static final Item DIAMOND_HOE = Items.DIAMOND_HOE;
-    public static final Item GOLDEN_HOE = Items.GOLDEN_HOE;
-    public static final Item WHEAT_SEEDS = Items.WHEAT_SEEDS;
-    public static final Item MELON_SEEDS = Items.MELON_SEEDS;
-    public static final Item PUMPKIN_SEEDS = Items.PUMPKIN_SEEDS;
-    public static final Item LEATHER_HELMET = Items.LEATHER_HELMET;
-    public static final Item LEATHER_CHESTPLATE = Items.LEATHER_CHESTPLATE;
-    public static final Item LEATHER_LEGGINGS = Items.LEATHER_LEGGINGS;
-    public static final Item LEATHER_BOOTS = Items.LEATHER_BOOTS;
-    public static final Item CHAINMAIL_HELMET = Items.CHAINMAIL_HELMET;
-    public static final Item CHAINMAIL_CHESTPLATE = Items.CHAINMAIL_CHESTPLATE;
-    public static final Item CHAINMAIL_LEGGINGS = Items.CHAINMAIL_LEGGINGS;
-    public static final Item CHAINMAIL_BOOTS = Items.CHAINMAIL_BOOTS;
-    public static final Item IRON_HELMET = Items.IRON_HELMET;
-    public static final Item IRON_CHESTPLATE = Items.IRON_CHESTPLATE;
-    public static final Item IRON_LEGGINGS = Items.IRON_LEGGINGS;
-    public static final Item IRON_BOOTS = Items.IRON_BOOTS;
-    public static final Item DIAMOND_HELMET = Items.DIAMOND_HELMET;
-    public static final Item DIAMOND_CHESTPLATE = Items.DIAMOND_CHESTPLATE;
-    public static final Item DIAMOND_LEGGINGS = Items.DIAMOND_LEGGINGS;
-    public static final Item DIAMOND_BOOTS = Items.DIAMOND_BOOTS;
-    public static final Item GOLDEN_HELMET = Items.GOLDEN_HELMET;
-    public static final Item GOLDEN_CHESTPLATE = Items.GOLDEN_CHESTPLATE;
-    public static final Item GOLDEN_LEGGINGS = Items.GOLDEN_LEGGINGS;
-    public static final Item GOLDEN_BOOTS = Items.GOLDEN_BOOTS;
-    public static final Item FLINT = Items.FLINT;
-    public static final Item PAINTING = Items.PAINTING;
-    public static final Item GOLDEN_APPLE = Items.GOLDEN_APPLE;
-    public static final Item BUCKET = Items.BUCKET;
-    public static final Item WATER_BUCKET = Items.WATER_BUCKET;
-    public static final Item LAVA_BUCKET = Items.LAVA_BUCKET;
-    public static final Item MINECART = Items.MINECART;
-    public static final Item SADDLE = Items.SADDLE;
-    public static final Item IRON_DOOR = Items.IRON_DOOR;
-    public static final Item REDSTONE = Items.REDSTONE;
-    public static final Item SNOWBALL = Items.SNOWBALL;
-    public static final Item BOAT = Items.OAK_BOAT;
-    public static final Item LEATHER = Items.LEATHER;
-    public static final Item MILK_BUCKET = Items.MILK_BUCKET;
-    public static final Item BRICK = Items.BRICK;
-    public static final Item CLAY_BALL = Items.CLAY_BALL;
-    public static final Item SUGAR_CANE = Items.SUGAR_CANE;
-    public static final Item PAPER = Items.PAPER;
-    public static final Item BOOK = Items.BOOK;
-    public static final Item SLIME_BALL = Items.SLIME_BALL;
-    public static final Item CHEST_MINECART = Items.CHEST_MINECART;
-    public static final Item FURNACE_MINECART = Items.FURNACE_MINECART;
-    public static final Item EGG = Items.EGG;
-    public static final Item COMPASS = Items.COMPASS;
-    public static final Item FISHING_ROD = Items.FISHING_ROD;
-    public static final Item CLOCK = Items.CLOCK;
-    public static final Item GLOWSTONE_DUST = Items.GLOWSTONE_DUST;
-    public static final Item FISH = Items.COD;
-    public static final Item COOKED_FISH = Items.COOKED_COD;
-    public static final Item DYE = Items.INK_SAC;
-    public static final Item BONE = Items.BONE;
-    public static final Item SUGAR = Items.SUGAR;
-    public static final Item CAKE = Items.CAKE;
-    public static final Item REPEATER = Items.REPEATER;
-    public static final Item COMPARATOR = Items.COMPARATOR;
+    private static final Map<net.minecraft.world.item.Item, LegacyItem> CACHE = new ConcurrentHashMap<>();
 
-    // ==========================================
-    // SRG名 (1.12.2などの古いバージョンで使われる難読化名)
-    // ==========================================
-    public static final Item field_151043_a = Items.AIR;
-    public static final Item field_190931_a = Items.AIR;
-    public static final Item field_151044_b = Items.STONE;
-    public static final Item field_151045_c = Items.GRASS_BLOCK;
-    public static final Item field_151046_d = Items.DIRT;
-    public static final Item field_151047_e = Items.COBBLESTONE;
-    public static final Item field_151048_f = Items.OAK_PLANKS;
-    public static final Item field_151049_g = Items.BEDROCK;
-    public static final Item field_151050_h = Items.SAND;
-    public static final Item field_151051_i = Items.GRAVEL;
-    public static final Item field_151052_j = Items.GOLD_ORE;
-    public static final Item field_151053_k = Items.IRON_ORE;
-    public static final Item field_151054_l = Items.COAL_ORE;
-    public static final Item field_151055_m = Items.OAK_LOG;
-    public static final Item field_151056_n = Items.OAK_LEAVES;
-    public static final Item field_151057_o = Items.SPONGE;
-    public static final Item field_151058_p = Items.GLASS;
-    public static final Item field_151059_q = Items.LAPIS_ORE;
-    public static final Item field_151060_r = Items.DISPENSER;
-    public static final Item field_151061_s = Items.SANDSTONE;
-    public static final Item field_151062_t = Items.NOTE_BLOCK;
-    public static final Item field_151063_u = Items.RED_BED;
-    public static final Item field_151064_v = Items.POWERED_RAIL;
-    public static final Item field_151065_w = Items.DETECTOR_RAIL;
-    public static final Item field_151066_x = Items.STICKY_PISTON;
-    public static final Item field_151067_y = Items.COBWEB;
-    public static final Item field_151068_z = Items.GRASS;
-    public static final Item field_151069_A = Items.DEAD_BUSH;
-    public static final Item field_151070_B = Items.PISTON;
-    public static final Item field_151071_C = Items.WHITE_WOOL;
-    public static final Item field_151078_D = Items.DANDELION;
-    public static final Item field_151079_E = Items.POPPY;
-    public static final Item field_151080_F = Items.BROWN_MUSHROOM;
-    public static final Item field_151081_G = Items.RED_MUSHROOM;
-    public static final Item field_151082_H = Items.GOLD_BLOCK;
-    public static final Item field_151083_I = Items.IRON_BLOCK;
-    public static final Item field_151084_J = Items.BRICKS;
-    public static final Item field_151085_K = Items.TNT;
-    public static final Item field_151086_L = Items.BOOKSHELF;
-    public static final Item field_151087_M = Items.MOSSY_COBBLESTONE;
-    public static final Item field_151088_N = Items.OBSIDIAN;
-    public static final Item field_151089_O = Items.TORCH;
-    public static final Item field_151090_P = Items.TORCH;
-    public static final Item field_151091_Q = Items.SPAWNER;
-    public static final Item field_151092_R = Items.OAK_STAIRS;
-    public static final Item field_151093_S = Items.CHEST;
-    public static final Item field_151094_T = Items.DIAMOND_ORE;
-    public static final Item field_151095_U = Items.DIAMOND_BLOCK;
-    public static final Item field_151096_V = Items.CRAFTING_TABLE;
-    public static final Item field_151097_W = Items.WHEAT;
-    public static final Item field_151098_X = Items.FARMLAND;
-    public static final Item field_151099_Y = Items.FURNACE;
-    public static final Item field_151100_Z = Items.LADDER;
-    public static final Item field_151101_aA = Items.RAIL;
-    public static final Item field_151102_aB = Items.STONE_STAIRS;
-    public static final Item field_151103_aC = Items.LEVER;
-    public static final Item field_151104_aD = Items.STONE_PRESSURE_PLATE;
-    public static final Item field_151105_aE = Items.OAK_PRESSURE_PLATE;
-    public static final Item field_151106_aF = Items.REDSTONE_ORE;
-    public static final Item field_151107_aG = Items.REDSTONE_TORCH;
-    public static final Item field_151108_aH = Items.STONE_BUTTON;
-    public static final Item field_151109_aI = Items.SNOW;
-    public static final Item field_151110_aJ = Items.ICE;
-    public static final Item field_151111_aK = Items.SNOW_BLOCK;
-    public static final Item field_151112_aL = Items.CACTUS;
-    public static final Item field_151113_aM = Items.CLAY;
-    public static final Item field_151114_aN = Items.JUKEBOX;
-    public static final Item field_151115_aO = Items.OAK_FENCE;
-    public static final Item field_151116_aP = Items.PUMPKIN;
-    public static final Item field_151117_aQ = Items.NETHERRACK;
-    public static final Item field_151118_aR = Items.SOUL_SAND;
-    public static final Item field_151119_aS = Items.GLOWSTONE;
-    public static final Item field_151120_aT = Items.TORCH;
-    public static final Item field_151121_aU = Items.JACK_O_LANTERN;
-    public static final Item field_151122_aV = Items.OAK_TRAPDOOR;
-    public static final Item field_151123_aW = Items.STONE_BRICKS;
-    public static final Item field_151124_aX = Items.BROWN_MUSHROOM_BLOCK;
-    public static final Item field_151125_aY = Items.RED_MUSHROOM_BLOCK;
-    public static final Item field_151126_aZ = Items.IRON_BARS;
-    public static final Item field_151127_ba = Items.GLASS_PANE;
-    public static final Item field_151128_bb = Items.MELON;
-    public static final Item field_151129_bc = Items.VINE;
-    public static final Item field_151130_bd = Items.OAK_FENCE_GATE;
-    public static final Item field_151131_be = Items.MYCELIUM;
-    public static final Item field_151132_bf = Items.LILY_PAD;
-    public static final Item field_151133_bg = Items.NETHER_BRICKS;
-    public static final Item field_151134_bh = Items.ENCHANTING_TABLE;
-    public static final Item field_151135_bi = Items.TORCH;
-    public static final Item field_151136_bj = Items.END_PORTAL_FRAME;
-    public static final Item field_151137_bk = Items.END_STONE;
-    public static final Item field_151138_bl = Items.DRAGON_EGG;
-    public static final Item field_151139_bm = Items.REDSTONE_LAMP;
-    public static final Item field_151140_bn = Items.EMERALD_ORE;
-    public static final Item field_151141_bo = Items.EMERALD_BLOCK;
-    public static final Item field_151142_bp = Items.COMMAND_BLOCK;
-    public static final Item field_151143_bq = Items.BEACON;
-    public static final Item field_151144_br = Items.ANVIL;
-    public static final Item field_151145_bs = Items.TRAPPED_CHEST;
-    public static final Item field_151146_bt = Items.LIGHT_WEIGHTED_PRESSURE_PLATE;
-    public static final Item field_151147_bu = Items.HEAVY_WEIGHTED_PRESSURE_PLATE;
-    public static final Item field_151148_bv = Items.DAYLIGHT_DETECTOR;
-    public static final Item field_151149_bw = Items.REDSTONE_BLOCK;
-    public static final Item field_151150_bx = Items.NETHER_QUARTZ_ORE;
-    public static final Item field_151151_by = Items.HOPPER;
-    public static final Item field_151152_bz = Items.QUARTZ_BLOCK;
-    public static final Item field_151153_bA = Items.DROPPER;
-
-    static {
-        LOGGER.info("[ItemsWrapper] 初期化完了 - {} 個のアイテム参照を提供", 150);
+    private static LegacyItem getOrCreate(net.minecraft.world.item.Item vanillaItem) {
+        return CACHE.computeIfAbsent(vanillaItem, b -> new LegacyItem());
     }
+
+    public static Object AIR() { return getOrCreate(net.minecraft.world.item.Items.AIR); }
+    public static Object field_190931_a() { return getOrCreate(net.minecraft.world.item.Items.AIR); }
+
+    public static Object IRON_SHOVEL() { return getOrCreate(net.minecraft.world.item.Items.IRON_SHOVEL); }
+    public static Object field_151036_c() { return getOrCreate(net.minecraft.world.item.Items.IRON_SHOVEL); }
+
+    public static Object IRON_PICKAXE() { return getOrCreate(net.minecraft.world.item.Items.IRON_PICKAXE); }
+    public static Object field_151035_d() { return getOrCreate(net.minecraft.world.item.Items.IRON_PICKAXE); }
+
+    public static Object IRON_AXE() { return getOrCreate(net.minecraft.world.item.Items.IRON_AXE); }
+    public static Object field_151039_o() { return getOrCreate(net.minecraft.world.item.Items.IRON_AXE); }
+
+    public static Object FLINT_AND_STEEL() { return getOrCreate(net.minecraft.world.item.Items.FLINT_AND_STEEL); }
+    public static Object field_151033_f() { return getOrCreate(net.minecraft.world.item.Items.FLINT_AND_STEEL); }
+
+    public static Object APPLE() { return getOrCreate(net.minecraft.world.item.Items.APPLE); }
+    public static Object field_151034_g() { return getOrCreate(net.minecraft.world.item.Items.APPLE); }
+
+    public static Object BOW() { return getOrCreate(net.minecraft.world.item.Items.BOW); }
+    public static Object field_151031_f() { return getOrCreate(net.minecraft.world.item.Items.BOW); }
+
+    public static Object ARROW() { return getOrCreate(net.minecraft.world.item.Items.ARROW); }
+    public static Object field_151032_g() { return getOrCreate(net.minecraft.world.item.Items.ARROW); }
+
+    public static Object COAL() { return getOrCreate(net.minecraft.world.item.Items.COAL); }
+    public static Object field_151044_h() { return getOrCreate(net.minecraft.world.item.Items.COAL); }
+
+    public static Object DIAMOND() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND); }
+    public static Object field_151045_i() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND); }
+
+    public static Object IRON_INGOT() { return getOrCreate(net.minecraft.world.item.Items.IRON_INGOT); }
+    public static Object field_151042_j() { return getOrCreate(net.minecraft.world.item.Items.IRON_INGOT); }
+
+    public static Object GOLD_INGOT() { return getOrCreate(net.minecraft.world.item.Items.GOLD_INGOT); }
+    public static Object field_151043_k() { return getOrCreate(net.minecraft.world.item.Items.GOLD_INGOT); }
+
+    public static Object IRON_SWORD() { return getOrCreate(net.minecraft.world.item.Items.IRON_SWORD); }
+    public static Object field_151040_l() { return getOrCreate(net.minecraft.world.item.Items.IRON_SWORD); }
+
+    public static Object WOODEN_SWORD() { return getOrCreate(net.minecraft.world.item.Items.WOODEN_SWORD); }
+    public static Object field_151041_m() { return getOrCreate(net.minecraft.world.item.Items.WOODEN_SWORD); }
+
+    public static Object WOODEN_SHOVEL() { return getOrCreate(net.minecraft.world.item.Items.WOODEN_SHOVEL); }
+    public static Object field_151049_n() { return getOrCreate(net.minecraft.world.item.Items.WOODEN_SHOVEL); }
+
+    public static Object WOODEN_PICKAXE() { return getOrCreate(net.minecraft.world.item.Items.WOODEN_PICKAXE); }
+    public static Object field_151048_o() { return getOrCreate(net.minecraft.world.item.Items.WOODEN_PICKAXE); }
+
+    public static Object WOODEN_AXE() { return getOrCreate(net.minecraft.world.item.Items.WOODEN_AXE); }
+    public static Object field_151053_p() { return getOrCreate(net.minecraft.world.item.Items.WOODEN_AXE); }
+
+    public static Object STONE_SWORD() { return getOrCreate(net.minecraft.world.item.Items.STONE_SWORD); }
+    public static Object field_151052_q() { return getOrCreate(net.minecraft.world.item.Items.STONE_SWORD); }
+
+    public static Object STONE_SHOVEL() { return getOrCreate(net.minecraft.world.item.Items.STONE_SHOVEL); }
+    public static Object field_151051_r() { return getOrCreate(net.minecraft.world.item.Items.STONE_SHOVEL); }
+
+    public static Object STONE_PICKAXE() { return getOrCreate(net.minecraft.world.item.Items.STONE_PICKAXE); }
+    public static Object field_151050_s() { return getOrCreate(net.minecraft.world.item.Items.STONE_PICKAXE); }
+
+    public static Object STONE_AXE() { return getOrCreate(net.minecraft.world.item.Items.STONE_AXE); }
+    public static Object field_151057_t() { return getOrCreate(net.minecraft.world.item.Items.STONE_AXE); }
+
+    public static Object DIAMOND_SWORD() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_SWORD); }
+    public static Object field_151056_u() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_SWORD); }
+
+    public static Object DIAMOND_SHOVEL() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_SHOVEL); }
+    public static Object field_151055_v() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_SHOVEL); }
+
+    public static Object DIAMOND_PICKAXE() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_PICKAXE); }
+    public static Object field_151054_w() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_PICKAXE); }
+
+    public static Object DIAMOND_AXE() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_AXE); }
+    public static Object field_151061_x() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_AXE); }
+
+    public static Object STICK() { return getOrCreate(net.minecraft.world.item.Items.STICK); }
+    public static Object field_151055_y() { return getOrCreate(net.minecraft.world.item.Items.STICK); }
+
+    public static Object BOWL() { return getOrCreate(net.minecraft.world.item.Items.BOWL); }
+    public static Object field_151054_z() { return getOrCreate(net.minecraft.world.item.Items.BOWL); }
+
+    public static Object MUSHROOM_STEW() { return getOrCreate(net.minecraft.world.item.Items.MUSHROOM_STEW); }
+    public static Object field_151060_A() { return getOrCreate(net.minecraft.world.item.Items.MUSHROOM_STEW); }
+
+    public static Object GOLDEN_SWORD() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_SWORD); }
+    public static Object field_151059_B() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_SWORD); }
+
+    public static Object GOLDEN_SHOVEL() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_SHOVEL); }
+    public static Object field_151058_C() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_SHOVEL); }
+
+    public static Object GOLDEN_PICKAXE() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_PICKAXE); }
+    public static Object field_151065_D() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_PICKAXE); }
+
+    public static Object GOLDEN_AXE() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_AXE); }
+    public static Object field_151064_E() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_AXE); }
+
+    public static Object STRING() { return getOrCreate(net.minecraft.world.item.Items.STRING); }
+    public static Object field_151063_F() { return getOrCreate(net.minecraft.world.item.Items.STRING); }
+
+    public static Object FEATHER() { return getOrCreate(net.minecraft.world.item.Items.FEATHER); }
+    public static Object field_151062_G() { return getOrCreate(net.minecraft.world.item.Items.FEATHER); }
+
+    public static Object GUNPOWDER() { return getOrCreate(net.minecraft.world.item.Items.GUNPOWDER); }
+    public static Object field_151069_H() { return getOrCreate(net.minecraft.world.item.Items.GUNPOWDER); }
+
+    public static Object WOODEN_HOE() { return getOrCreate(net.minecraft.world.item.Items.WOODEN_HOE); }
+    public static Object field_151068_I() { return getOrCreate(net.minecraft.world.item.Items.WOODEN_HOE); }
+
+    public static Object STONE_HOE() { return getOrCreate(net.minecraft.world.item.Items.STONE_HOE); }
+    public static Object field_151067_J() { return getOrCreate(net.minecraft.world.item.Items.STONE_HOE); }
+
+    public static Object IRON_HOE() { return getOrCreate(net.minecraft.world.item.Items.IRON_HOE); }
+    public static Object field_151066_K() { return getOrCreate(net.minecraft.world.item.Items.IRON_HOE); }
+
+    public static Object DIAMOND_HOE() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_HOE); }
+    public static Object field_151073_L() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_HOE); }
+
+    public static Object GOLDEN_HOE() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_HOE); }
+    public static Object field_151072_M() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_HOE); }
+
+    public static Object WHEAT_SEEDS() { return getOrCreate(net.minecraft.world.item.Items.WHEAT_SEEDS); }
+    public static Object field_151071_N() { return getOrCreate(net.minecraft.world.item.Items.WHEAT_SEEDS); }
+
+    public static Object WHEAT() { return getOrCreate(net.minecraft.world.item.Items.WHEAT); }
+    public static Object field_151014_N() { return getOrCreate(net.minecraft.world.item.Items.WHEAT); }
+
+    public static Object BREAD() { return getOrCreate(net.minecraft.world.item.Items.BREAD); }
+    public static Object field_151025_g() { return getOrCreate(net.minecraft.world.item.Items.BREAD); }
+
+    public static Object LEATHER_HELMET() { return getOrCreate(net.minecraft.world.item.Items.LEATHER_HELMET); }
+    public static Object field_151024_h() { return getOrCreate(net.minecraft.world.item.Items.LEATHER_HELMET); }
+
+    public static Object LEATHER_CHESTPLATE() { return getOrCreate(net.minecraft.world.item.Items.LEATHER_CHESTPLATE); }
+    public static Object field_151027_i() { return getOrCreate(net.minecraft.world.item.Items.LEATHER_CHESTPLATE); }
+
+    public static Object LEATHER_LEGGINGS() { return getOrCreate(net.minecraft.world.item.Items.LEATHER_LEGGINGS); }
+    public static Object field_151026_j() { return getOrCreate(net.minecraft.world.item.Items.LEATHER_LEGGINGS); }
+
+    public static Object LEATHER_BOOTS() { return getOrCreate(net.minecraft.world.item.Items.LEATHER_BOOTS); }
+    public static Object field_151021_k() { return getOrCreate(net.minecraft.world.item.Items.LEATHER_BOOTS); }
+
+    public static Object CHAINMAIL_HELMET() { return getOrCreate(net.minecraft.world.item.Items.CHAINMAIL_HELMET); }
+    public static Object field_151020_l() { return getOrCreate(net.minecraft.world.item.Items.CHAINMAIL_HELMET); }
+
+    public static Object CHAINMAIL_CHESTPLATE() { return getOrCreate(net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE); }
+    public static Object field_151023_m() { return getOrCreate(net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE); }
+
+    public static Object CHAINMAIL_LEGGINGS() { return getOrCreate(net.minecraft.world.item.Items.CHAINMAIL_LEGGINGS); }
+    public static Object field_151022_n() { return getOrCreate(net.minecraft.world.item.Items.CHAINMAIL_LEGGINGS); }
+
+    public static Object CHAINMAIL_BOOTS() { return getOrCreate(net.minecraft.world.item.Items.CHAINMAIL_BOOTS); }
+    public static Object field_151017_o() { return getOrCreate(net.minecraft.world.item.Items.CHAINMAIL_BOOTS); }
+
+    public static Object IRON_HELMET() { return getOrCreate(net.minecraft.world.item.Items.IRON_HELMET); }
+    public static Object field_151016_p() { return getOrCreate(net.minecraft.world.item.Items.IRON_HELMET); }
+
+    public static Object IRON_CHESTPLATE() { return getOrCreate(net.minecraft.world.item.Items.IRON_CHESTPLATE); }
+    public static Object field_151019_q() { return getOrCreate(net.minecraft.world.item.Items.IRON_CHESTPLATE); }
+
+    public static Object IRON_LEGGINGS() { return getOrCreate(net.minecraft.world.item.Items.IRON_LEGGINGS); }
+    public static Object field_151018_r() { return getOrCreate(net.minecraft.world.item.Items.IRON_LEGGINGS); }
+
+    public static Object IRON_BOOTS() { return getOrCreate(net.minecraft.world.item.Items.IRON_BOOTS); }
+    public static Object field_151013_s() { return getOrCreate(net.minecraft.world.item.Items.IRON_BOOTS); }
+
+    public static Object DIAMOND_HELMET() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_HELMET); }
+    public static Object field_151012_t() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_HELMET); }
+
+    public static Object DIAMOND_CHESTPLATE() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE); }
+    public static Object field_151015_u() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE); }
+
+    public static Object DIAMOND_LEGGINGS() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_LEGGINGS); }
+    public static Object field_151011_v() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_LEGGINGS); }
+
+    public static Object DIAMOND_BOOTS() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_BOOTS); }
+    public static Object field_151010_w() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_BOOTS); }
+
+    public static Object GOLDEN_HELMET() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_HELMET); }
+    public static Object field_151005_x() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_HELMET); }
+
+    public static Object GOLDEN_CHESTPLATE() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_CHESTPLATE); }
+    public static Object field_151006_y() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_CHESTPLATE); }
+
+    public static Object GOLDEN_LEGGINGS() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_LEGGINGS); }
+    public static Object field_151003_z() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_LEGGINGS); }
+
+    public static Object GOLDEN_BOOTS() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_BOOTS); }
+    public static Object field_151004_A() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_BOOTS); }
+
+    public static Object FLINT() { return getOrCreate(net.minecraft.world.item.Items.FLINT); }
+    public static Object field_151002_B() { return getOrCreate(net.minecraft.world.item.Items.FLINT); }
+
+    public static Object PORKCHOP() { return getOrCreate(net.minecraft.world.item.Items.PORKCHOP); }
+    public static Object field_151001_C() { return getOrCreate(net.minecraft.world.item.Items.PORKCHOP); }
+
+    public static Object COOKED_PORKCHOP() { return getOrCreate(net.minecraft.world.item.Items.COOKED_PORKCHOP); }
+    public static Object field_151000_D() { return getOrCreate(net.minecraft.world.item.Items.COOKED_PORKCHOP); }
+
+    public static Object PAINTING() { return getOrCreate(net.minecraft.world.item.Items.PAINTING); }
+    public static Object field_151009_E() { return getOrCreate(net.minecraft.world.item.Items.PAINTING); }
+
+    public static Object GOLDEN_APPLE() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_APPLE); }
+    public static Object field_151008_F() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_APPLE); }
+
+    public static Object SIGN() { return getOrCreate(net.minecraft.world.item.Items.OAK_SIGN); }
+    public static Object field_151007_G() { return getOrCreate(net.minecraft.world.item.Items.OAK_SIGN); }
+
+    public static Object OAK_DOOR() { return getOrCreate(net.minecraft.world.item.Items.OAK_DOOR); }
+    public static Object field_151135_H() { return getOrCreate(net.minecraft.world.item.Items.OAK_DOOR); }
+
+    public static Object BUCKET() { return getOrCreate(net.minecraft.world.item.Items.BUCKET); }
+    public static Object field_151133_I() { return getOrCreate(net.minecraft.world.item.Items.BUCKET); }
+
+    public static Object WATER_BUCKET() { return getOrCreate(net.minecraft.world.item.Items.WATER_BUCKET); }
+    public static Object field_151132_J() { return getOrCreate(net.minecraft.world.item.Items.WATER_BUCKET); }
+
+    public static Object LAVA_BUCKET() { return getOrCreate(net.minecraft.world.item.Items.LAVA_BUCKET); }
+    public static Object field_151131_K() { return getOrCreate(net.minecraft.world.item.Items.LAVA_BUCKET); }
+
+    public static Object MINECART() { return getOrCreate(net.minecraft.world.item.Items.MINECART); }
+    public static Object field_151134_L() { return getOrCreate(net.minecraft.world.item.Items.MINECART); }
+
+    public static Object SADDLE() { return getOrCreate(net.minecraft.world.item.Items.SADDLE); }
+    public static Object field_151139_M() { return getOrCreate(net.minecraft.world.item.Items.SADDLE); }
+
+    public static Object IRON_DOOR() { return getOrCreate(net.minecraft.world.item.Items.IRON_DOOR); }
+    public static Object field_151138_N() { return getOrCreate(net.minecraft.world.item.Items.IRON_DOOR); }
+
+    public static Object REDSTONE() { return getOrCreate(net.minecraft.world.item.Items.REDSTONE); }
+    public static Object field_151137_O() { return getOrCreate(net.minecraft.world.item.Items.REDSTONE); }
+
+    public static Object SNOWBALL() { return getOrCreate(net.minecraft.world.item.Items.SNOWBALL); }
+    public static Object field_151136_P() { return getOrCreate(net.minecraft.world.item.Items.SNOWBALL); }
+
+    public static Object BOAT() { return getOrCreate(net.minecraft.world.item.Items.OAK_BOAT); }
+    public static Object field_151143_Q() { return getOrCreate(net.minecraft.world.item.Items.OAK_BOAT); }
+
+    public static Object LEATHER() { return getOrCreate(net.minecraft.world.item.Items.LEATHER); }
+    public static Object field_151142_R() { return getOrCreate(net.minecraft.world.item.Items.LEATHER); }
+
+    public static Object MILK_BUCKET() { return getOrCreate(net.minecraft.world.item.Items.MILK_BUCKET); }
+    public static Object field_151141_S() { return getOrCreate(net.minecraft.world.item.Items.MILK_BUCKET); }
+
+    public static Object BRICK() { return getOrCreate(net.minecraft.world.item.Items.BRICK); }
+    public static Object field_151140_T() { return getOrCreate(net.minecraft.world.item.Items.BRICK); }
+
+    public static Object CLAY_BALL() { return getOrCreate(net.minecraft.world.item.Items.CLAY_BALL); }
+    public static Object field_151147_U() { return getOrCreate(net.minecraft.world.item.Items.CLAY_BALL); }
+
+    public static Object REEDS() { return getOrCreate(net.minecraft.world.item.Items.SUGAR_CANE); }
+    public static Object field_151146_V() { return getOrCreate(net.minecraft.world.item.Items.SUGAR_CANE); }
+
+    public static Object PAPER() { return getOrCreate(net.minecraft.world.item.Items.PAPER); }
+    public static Object field_151145_W() { return getOrCreate(net.minecraft.world.item.Items.PAPER); }
+
+    public static Object BOOK() { return getOrCreate(net.minecraft.world.item.Items.BOOK); }
+    public static Object field_151121_aF() { return getOrCreate(net.minecraft.world.item.Items.BOOK); }
+
+    public static Object SLIME_BALL() { return getOrCreate(net.minecraft.world.item.Items.SLIME_BALL); }
+    public static Object field_151123_aG() { return getOrCreate(net.minecraft.world.item.Items.SLIME_BALL); }
+
+    public static Object CHEST_MINECART() { return getOrCreate(net.minecraft.world.item.Items.CHEST_MINECART); }
+    public static Object field_151122_aH() { return getOrCreate(net.minecraft.world.item.Items.CHEST_MINECART); }
+
+    public static Object FURNACE_MINECART() { return getOrCreate(net.minecraft.world.item.Items.FURNACE_MINECART); }
+    public static Object field_151125_aI() { return getOrCreate(net.minecraft.world.item.Items.FURNACE_MINECART); }
+
+    public static Object EGG() { return getOrCreate(net.minecraft.world.item.Items.EGG); }
+    public static Object field_151124_aJ() { return getOrCreate(net.minecraft.world.item.Items.EGG); }
+
+    public static Object COMPASS() { return getOrCreate(net.minecraft.world.item.Items.COMPASS); }
+    public static Object field_151111_aK() { return getOrCreate(net.minecraft.world.item.Items.COMPASS); }
+
+    public static Object FISHING_ROD() { return getOrCreate(net.minecraft.world.item.Items.FISHING_ROD); }
+    public static Object field_151112_aL() { return getOrCreate(net.minecraft.world.item.Items.FISHING_ROD); }
+
+    public static Object CLOCK() { return getOrCreate(net.minecraft.world.item.Items.CLOCK); }
+    public static Object field_151113_aM() { return getOrCreate(net.minecraft.world.item.Items.CLOCK); }
+
+    public static Object GLOWSTONE_DUST() { return getOrCreate(net.minecraft.world.item.Items.GLOWSTONE_DUST); }
+    public static Object field_151114_aN() { return getOrCreate(net.minecraft.world.item.Items.GLOWSTONE_DUST); }
+
+    public static Object FISH() { return getOrCreate(net.minecraft.world.item.Items.COD); }
+    public static Object field_151115_aO() { return getOrCreate(net.minecraft.world.item.Items.COD); }
+
+    public static Object COOKED_FISH() { return getOrCreate(net.minecraft.world.item.Items.COOKED_COD); }
+    public static Object field_151116_aP() { return getOrCreate(net.minecraft.world.item.Items.COOKED_COD); }
+
+    public static Object DYE() { return getOrCreate(net.minecraft.world.item.Items.INK_SAC); }
+    public static Object field_151100_aQ() { return getOrCreate(net.minecraft.world.item.Items.INK_SAC); }
+
+    public static Object BONE() { return getOrCreate(net.minecraft.world.item.Items.BONE); }
+    public static Object field_151101_aR() { return getOrCreate(net.minecraft.world.item.Items.BONE); }
+
+    public static Object SUGAR() { return getOrCreate(net.minecraft.world.item.Items.SUGAR); }
+    public static Object field_151102_aS() { return getOrCreate(net.minecraft.world.item.Items.SUGAR); }
+
+    public static Object CAKE() { return getOrCreate(net.minecraft.world.item.Items.CAKE); }
+    public static Object field_151103_aT() { return getOrCreate(net.minecraft.world.item.Items.CAKE); }
+
+    public static Object BED() { return getOrCreate(net.minecraft.world.item.Items.RED_BED); }
+    public static Object field_151104_aU() { return getOrCreate(net.minecraft.world.item.Items.RED_BED); }
+
+    public static Object REPEATER() { return getOrCreate(net.minecraft.world.item.Items.REPEATER); }
+    public static Object field_151105_aV() { return getOrCreate(net.minecraft.world.item.Items.REPEATER); }
+
+    public static Object COOKIE() { return getOrCreate(net.minecraft.world.item.Items.COOKIE); }
+    public static Object field_151106_aW() { return getOrCreate(net.minecraft.world.item.Items.COOKIE); }
+
+    public static Object FILLED_MAP() { return getOrCreate(net.minecraft.world.item.Items.FILLED_MAP); }
+    public static Object field_151107_aX() { return getOrCreate(net.minecraft.world.item.Items.FILLED_MAP); }
+
+    public static Object SHEARS() { return getOrCreate(net.minecraft.world.item.Items.SHEARS); }
+    public static Object field_151099_aY() { return getOrCreate(net.minecraft.world.item.Items.SHEARS); }
+
+    public static Object MELON() { return getOrCreate(net.minecraft.world.item.Items.MELON_SLICE); }
+    public static Object field_151098_aZ() { return getOrCreate(net.minecraft.world.item.Items.MELON_SLICE); }
+
+    public static Object PUMPKIN_SEEDS() { return getOrCreate(net.minecraft.world.item.Items.PUMPKIN_SEEDS); }
+    public static Object field_151108_ba() { return getOrCreate(net.minecraft.world.item.Items.PUMPKIN_SEEDS); }
+
+    public static Object MELON_SEEDS() { return getOrCreate(net.minecraft.world.item.Items.MELON_SEEDS); }
+    public static Object field_151109_bb() { return getOrCreate(net.minecraft.world.item.Items.MELON_SEEDS); }
+
+    public static Object BEEF() { return getOrCreate(net.minecraft.world.item.Items.BEEF); }
+    public static Object field_151110_bc() { return getOrCreate(net.minecraft.world.item.Items.BEEF); }
+
+    public static Object COOKED_BEEF() { return getOrCreate(net.minecraft.world.item.Items.COOKED_BEEF); }
+    public static Object field_151117_bd() { return getOrCreate(net.minecraft.world.item.Items.COOKED_BEEF); }
+
+    public static Object CHICKEN() { return getOrCreate(net.minecraft.world.item.Items.CHICKEN); }
+    public static Object field_151118_be() { return getOrCreate(net.minecraft.world.item.Items.CHICKEN); }
+
+    public static Object COOKED_CHICKEN() { return getOrCreate(net.minecraft.world.item.Items.COOKED_CHICKEN); }
+    public static Object field_151119_bf() { return getOrCreate(net.minecraft.world.item.Items.COOKED_CHICKEN); }
+
+    public static Object Rotten_FLESH() { return getOrCreate(net.minecraft.world.item.Items.ROTTEN_FLESH); }
+    public static Object field_151120_bg() { return getOrCreate(net.minecraft.world.item.Items.ROTTEN_FLESH); }
+
+    public static Object ENDER_PEARL() { return getOrCreate(net.minecraft.world.item.Items.ENDER_PEARL); }
+    public static Object field_151126_bh() { return getOrCreate(net.minecraft.world.item.Items.ENDER_PEARL); }
+
+    public static Object BLAZE_ROD() { return getOrCreate(net.minecraft.world.item.Items.BLAZE_ROD); }
+    public static Object field_151127_bi() { return getOrCreate(net.minecraft.world.item.Items.BLAZE_ROD); }
+
+    public static Object GHAST_TEAR() { return getOrCreate(net.minecraft.world.item.Items.GHAST_TEAR); }
+    public static Object field_151128_bj() { return getOrCreate(net.minecraft.world.item.Items.GHAST_TEAR); }
+
+    public static Object GOLD_NUGGET() { return getOrCreate(net.minecraft.world.item.Items.GOLD_NUGGET); }
+    public static Object field_151129_bk() { return getOrCreate(net.minecraft.world.item.Items.GOLD_NUGGET); }
+
+    public static Object NETHER_WART() { return getOrCreate(net.minecraft.world.item.Items.NETHER_WART); }
+    public static Object field_151130_bl() { return getOrCreate(net.minecraft.world.item.Items.NETHER_WART); }
+
+    public static Object POTION() { return getOrCreate(net.minecraft.world.item.Items.POTION); }
+    public static Object field_151068_bm() { return getOrCreate(net.minecraft.world.item.Items.POTION); }
+
+    public static Object GLASS_BOTTLE() { return getOrCreate(net.minecraft.world.item.Items.GLASS_BOTTLE); }
+    public static Object field_151069_bn() { return getOrCreate(net.minecraft.world.item.Items.GLASS_BOTTLE); }
+
+    public static Object SPIDER_EYE() { return getOrCreate(net.minecraft.world.item.Items.SPIDER_EYE); }
+    public static Object field_151070_bo() { return getOrCreate(net.minecraft.world.item.Items.SPIDER_EYE); }
+
+    public static Object FERMENTED_SPIDER_EYE() { return getOrCreate(net.minecraft.world.item.Items.FERMENTED_SPIDER_EYE); }
+    public static Object field_151071_bp() { return getOrCreate(net.minecraft.world.item.Items.FERMENTED_SPIDER_EYE); }
+
+    public static Object BLAZE_POWDER() { return getOrCreate(net.minecraft.world.item.Items.BLAZE_POWDER); }
+    public static Object field_151072_bq() { return getOrCreate(net.minecraft.world.item.Items.BLAZE_POWDER); }
+
+    public static Object MAGMA_CREAM() { return getOrCreate(net.minecraft.world.item.Items.MAGMA_CREAM); }
+    public static Object field_151073_br() { return getOrCreate(net.minecraft.world.item.Items.MAGMA_CREAM); }
+
+    public static Object BREWING_STAND() { return getOrCreate(net.minecraft.world.item.Items.BREWING_STAND); }
+    public static Object field_151074_bs() { return getOrCreate(net.minecraft.world.item.Items.BREWING_STAND); }
+
+    public static Object CAULDRON() { return getOrCreate(net.minecraft.world.item.Items.CAULDRON); }
+    public static Object field_151075_bt() { return getOrCreate(net.minecraft.world.item.Items.CAULDRON); }
+
+    public static Object ENDER_EYE() { return getOrCreate(net.minecraft.world.item.Items.ENDER_EYE); }
+    public static Object field_151076_bu() { return getOrCreate(net.minecraft.world.item.Items.ENDER_EYE); }
+
+    public static Object SPECKLED_MELON() { return getOrCreate(net.minecraft.world.item.Items.GLISTERING_MELON_SLICE); }
+    public static Object field_151077_bv() { return getOrCreate(net.minecraft.world.item.Items.GLISTERING_MELON_SLICE); }
+
+    public static Object SPAWN_EGG() { return getOrCreate(net.minecraft.world.item.Items.PIG_SPAWN_EGG); }
+    public static Object field_151061_bw() { return getOrCreate(net.minecraft.world.item.Items.PIG_SPAWN_EGG); }
+
+    public static Object EXPERIENCE_BOTTLE() { return getOrCreate(net.minecraft.world.item.Items.EXPERIENCE_BOTTLE); }
+    public static Object field_151062_bx() { return getOrCreate(net.minecraft.world.item.Items.EXPERIENCE_BOTTLE); }
+
+    public static Object FIRE_CHARGE() { return getOrCreate(net.minecraft.world.item.Items.FIRE_CHARGE); }
+    public static Object field_151063_by() { return getOrCreate(net.minecraft.world.item.Items.FIRE_CHARGE); }
+
+    public static Object WRITABLE_BOOK() { return getOrCreate(net.minecraft.world.item.Items.WRITABLE_BOOK); }
+    public static Object field_151064_bz() { return getOrCreate(net.minecraft.world.item.Items.WRITABLE_BOOK); }
+
+    public static Object WRITTEN_BOOK() { return getOrCreate(net.minecraft.world.item.Items.WRITTEN_BOOK); }
+    public static Object field_151164_bO() { return getOrCreate(net.minecraft.world.item.Items.WRITTEN_BOOK); }
+
+    public static Object EMERALD() { return getOrCreate(net.minecraft.world.item.Items.EMERALD); }
+    public static Object field_151165_bP() { return getOrCreate(net.minecraft.world.item.Items.EMERALD); }
+
+    public static Object ITEM_FRAME() { return getOrCreate(net.minecraft.world.item.Items.ITEM_FRAME); }
+    public static Object field_151166_bQ() { return getOrCreate(net.minecraft.world.item.Items.ITEM_FRAME); }
+
+    public static Object FLOWER_POT() { return getOrCreate(net.minecraft.world.item.Items.FLOWER_POT); }
+    public static Object field_151167_bR() { return getOrCreate(net.minecraft.world.item.Items.FLOWER_POT); }
+
+    public static Object CARROT() { return getOrCreate(net.minecraft.world.item.Items.CARROT); }
+    public static Object field_151168_bS() { return getOrCreate(net.minecraft.world.item.Items.CARROT); }
+
+    public static Object POTATO() { return getOrCreate(net.minecraft.world.item.Items.POTATO); }
+    public static Object field_151169_bT() { return getOrCreate(net.minecraft.world.item.Items.POTATO); }
+
+    public static Object BAKED_POTATO() { return getOrCreate(net.minecraft.world.item.Items.BAKED_POTATO); }
+    public static Object field_151170_bU() { return getOrCreate(net.minecraft.world.item.Items.BAKED_POTATO); }
+
+    public static Object POISONOUS_POTATO() { return getOrCreate(net.minecraft.world.item.Items.POISONOUS_POTATO); }
+    public static Object field_151171_bV() { return getOrCreate(net.minecraft.world.item.Items.POISONOUS_POTATO); }
+
+    public static Object MAP() { return getOrCreate(net.minecraft.world.item.Items.MAP); }
+    public static Object field_151172_bW() { return getOrCreate(net.minecraft.world.item.Items.MAP); }
+
+    public static Object GOLDEN_CARROT() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_CARROT); }
+    public static Object field_151173_bX() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_CARROT); }
+
+    public static Object NETHER_STAR() { return getOrCreate(net.minecraft.world.item.Items.NETHER_STAR); }
+    public static Object field_151174_bY() { return getOrCreate(net.minecraft.world.item.Items.NETHER_STAR); }
+
+    public static Object NETHERBRICK() { return getOrCreate(net.minecraft.world.item.Items.NETHER_BRICK); }
+    public static Object field_151175_bZ() { return getOrCreate(net.minecraft.world.item.Items.NETHER_BRICK); }
+
+    public static Object QUARTZ() { return getOrCreate(net.minecraft.world.item.Items.QUARTZ); }
+    public static Object field_151176_ca() { return getOrCreate(net.minecraft.world.item.Items.QUARTZ); }
+
+    public static Object TNT_MINECART() { return getOrCreate(net.minecraft.world.item.Items.TNT_MINECART); }
+    public static Object field_151177_cb() { return getOrCreate(net.minecraft.world.item.Items.TNT_MINECART); }
+
+    public static Object HOPPER_MINECART() { return getOrCreate(net.minecraft.world.item.Items.HOPPER_MINECART); }
+    public static Object field_151178_cc() { return getOrCreate(net.minecraft.world.item.Items.HOPPER_MINECART); }
+
+    public static Object ARMOR_STAND() { return getOrCreate(net.minecraft.world.item.Items.ARMOR_STAND); }
+    public static Object field_179565_cj() { return getOrCreate(net.minecraft.world.item.Items.ARMOR_STAND); }
+
+    public static Object IRON_HORSE_ARMOR() { return getOrCreate(net.minecraft.world.item.Items.IRON_HORSE_ARMOR); }
+    public static Object field_151179_cd() { return getOrCreate(net.minecraft.world.item.Items.IRON_HORSE_ARMOR); }
+
+    public static Object GOLDEN_HORSE_ARMOR() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_HORSE_ARMOR); }
+    public static Object field_151180_ce() { return getOrCreate(net.minecraft.world.item.Items.GOLDEN_HORSE_ARMOR); }
+
+    public static Object DIAMOND_HORSE_ARMOR() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_HORSE_ARMOR); }
+    public static Object field_151181_cf() { return getOrCreate(net.minecraft.world.item.Items.DIAMOND_HORSE_ARMOR); }
+
+    public static Object LEAD() { return getOrCreate(net.minecraft.world.item.Items.LEAD); }
+    public static Object field_151182_cg() { return getOrCreate(net.minecraft.world.item.Items.LEAD); }
+
+    public static Object NAME_TAG() { return getOrCreate(net.minecraft.world.item.Items.NAME_TAG); }
+    public static Object field_151183_ch() { return getOrCreate(net.minecraft.world.item.Items.NAME_TAG); }
+
+    public static Object COMMAND_BLOCK_MINECART() { return getOrCreate(net.minecraft.world.item.Items.COMMAND_BLOCK_MINECART); }
+    public static Object field_151184_ci() { return getOrCreate(net.minecraft.world.item.Items.COMMAND_BLOCK_MINECART); }
+
+    public static Object MUTTON() { return getOrCreate(net.minecraft.world.item.Items.MUTTON); }
+    public static Object field_179566_ck() { return getOrCreate(net.minecraft.world.item.Items.MUTTON); }
+
+    public static Object COOKED_MUTTON() { return getOrCreate(net.minecraft.world.item.Items.COOKED_MUTTON); }
+    public static Object field_179567_cl() { return getOrCreate(net.minecraft.world.item.Items.COOKED_MUTTON); }
+
+    public static Object END_CRYSTAL() { return getOrCreate(net.minecraft.world.item.Items.END_CRYSTAL); }
+    public static Object field_185158_cP() { return getOrCreate(net.minecraft.world.item.Items.END_CRYSTAL); }
+
+    public static Object CHORUS_FRUIT() { return getOrCreate(net.minecraft.world.item.Items.CHORUS_FRUIT); }
+    public static Object field_185159_cQ() { return getOrCreate(net.minecraft.world.item.Items.CHORUS_FRUIT); }
+
+    public static Object CHORUS_FRUIT_POPPED() { return getOrCreate(net.minecraft.world.item.Items.POPPED_CHORUS_FRUIT); }
+    public static Object field_185160_cR() { return getOrCreate(net.minecraft.world.item.Items.POPPED_CHORUS_FRUIT); }
+
+    public static Object BEETROOT() { return getOrCreate(net.minecraft.world.item.Items.BEETROOT); }
+    public static Object field_185161_cS() { return getOrCreate(net.minecraft.world.item.Items.BEETROOT); }
+
+    public static Object BEETROOT_SEEDS() { return getOrCreate(net.minecraft.world.item.Items.BEETROOT_SEEDS); }
+    public static Object field_185162_cT() { return getOrCreate(net.minecraft.world.item.Items.BEETROOT_SEEDS); }
+
+    public static Object BEETROOT_SOUP() { return getOrCreate(net.minecraft.world.item.Items.BEETROOT_SOUP); }
+    public static Object field_185163_cU() { return getOrCreate(net.minecraft.world.item.Items.BEETROOT_SOUP); }
+
+    public static Object TOTEM_OF_UNDYING() { return getOrCreate(net.minecraft.world.item.Items.TOTEM_OF_UNDYING); }
+    public static Object field_190929_cY() { return getOrCreate(net.minecraft.world.item.Items.TOTEM_OF_UNDYING); }
+
+    public static Object SHULKER_SHELL() { return getOrCreate(net.minecraft.world.item.Items.SHULKER_SHELL); }
+    public static Object field_190930_cZ() { return getOrCreate(net.minecraft.world.item.Items.SHULKER_SHELL); }
+
+    public static Object IRON_NUGGET() { return getOrCreate(net.minecraft.world.item.Items.IRON_NUGGET); }
+    public static Object field_190920_da() { return getOrCreate(net.minecraft.world.item.Items.IRON_NUGGET); }
 }

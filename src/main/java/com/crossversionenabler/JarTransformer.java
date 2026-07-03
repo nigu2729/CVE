@@ -231,11 +231,27 @@ public class JarTransformer {
                         }
                         return super.visitAnnotation(annotationDesc, visible);
                     }
+
+                    @Override
+                    public void visitMethodInsn(int opcode, String owner, String methodName, String methodDescriptor, boolean isInterface) {
+                        // (既存のItemやBlockの<init>すり替え処理)
+                        if (opcode == org.objectweb.asm.Opcodes.INVOKESPECIAL && methodName.equals("<init>")) {
+                            if (owner.equals("net/minecraft/item/Item")) {
+                                owner = "com/crossversionenabler/compat/adapter/LegacyItem";
+                            } else if (owner.equals("net/minecraft/block/Block")) {
+                                owner = "com/crossversionenabler/compat/adapter/CompatBlock";
+                            } else if (owner.equals("net/minecraft/tileentity/TileEntity")) {
+                                owner = "com/crossversionenabler/compat/adapter/LegacyTileEntity";
+                            }
+                        }
+                        super.visitMethodInsn(opcode, owner, methodName, methodDescriptor, isInterface);
+                    }
                 };
             }
         };
 
         ClassRemapper cv = new ClassRemapper(methodNopper, remapper);
+        // ⭕ ここから preAdapter の修正版
         org.objectweb.asm.ClassVisitor preAdapter = new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, cv) {
             @Override
             public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
@@ -243,7 +259,7 @@ public class JarTransformer {
                 if ("net/minecraft/item/Item".equals(superName)) {
                     superName = "com/crossversionenabler/compat/adapter/LegacyItem";
                 } else if ("net/minecraft/block/Block".equals(superName)) {
-                    superName = "com/crossversionenabler/compat/adapter/LegacyBlock";
+                    superName = "com/crossversionenabler/compat/adapter/CompatBlock";
                 } else if ("net/minecraft/tileentity/TileEntity".equals(superName)) {
                     superName = "com/crossversionenabler/compat/adapter/LegacyTileEntity";
                 }
@@ -254,6 +270,7 @@ public class JarTransformer {
             public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
                 org.objectweb.asm.MethodVisitor mv = super.visitMethod(access, name, descriptor, signature, exceptions);
                 return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9, mv) {
+
                     @Override
                     public void visitMethodInsn(int opcode, String owner, String methodName, String methodDescriptor, boolean isInterface) {
                         // Modが「new Item()」や「new Block()」を実行しようとしたら、Legacyアダプターに向ける
@@ -261,12 +278,35 @@ public class JarTransformer {
                             if (owner.equals("net/minecraft/item/Item")) {
                                 owner = "com/crossversionenabler/compat/adapter/LegacyItem";
                             } else if (owner.equals("net/minecraft/block/Block")) {
-                                owner = "com/crossversionenabler/compat/adapter/LegacyBlock";
+                                owner = "com/crossversionenabler/compat/adapter/CompatBlock";
                             } else if (owner.equals("net/minecraft/tileentity/TileEntity")) {
                                 owner = "com/crossversionenabler/compat/adapter/LegacyTileEntity";
                             }
                         }
                         super.visitMethodInsn(opcode, owner, methodName, methodDescriptor, isInterface);
+                    }
+
+                    // ⭕ ここにフィールドアクセスの差し替えとキャストの挿入を定義する！
+                    @Override
+                    public void visitFieldInsn(int opcode, String owner, String fieldName, String fieldDescriptor) {
+                        // Remapされる前の、純粋な1.12.2のBlocks/Itemsへの静的フィールドアクセスを捕まえる
+                        if (opcode == org.objectweb.asm.Opcodes.GETSTATIC) {
+                            if (owner.equals("net/minecraft/init/Blocks")) {
+                                String targetMethodDesc = "()Ljava/lang/Object;";
+                                super.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC, owner, fieldName, targetMethodDesc, false);
+
+                                super.visitTypeInsn(org.objectweb.asm.Opcodes.CHECKCAST, "com/crossversionenabler/compat/adapter/CompatBlock");
+                                return;
+                            }
+
+                            if (owner.equals("net/minecraft/init/Items")) {
+                                String targetMethodDesc = "()Ljava/lang/Object;";
+                                super.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC, owner, fieldName, targetMethodDesc, false);
+                                super.visitTypeInsn(org.objectweb.asm.Opcodes.CHECKCAST, "com/crossversionenabler/compat/adapter/LegacyItem");
+                                return;
+                            }
+                        }
+                        super.visitFieldInsn(opcode, owner, fieldName, fieldDescriptor);
                     }
                 };
             }
